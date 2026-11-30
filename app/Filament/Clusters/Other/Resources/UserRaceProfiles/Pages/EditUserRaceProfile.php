@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Clusters\Other\Resources\UserRaceProfiles\Pages;
 
 use App\Filament\Clusters\Other\Resources\UserRaceProfiles\UserRaceProfileResource;
+use App\Filament\Support\SiChipModalText;
 use App\Models\UserRaceProfile;
 use App\Services\SiChips\OrisSiClient;
 use App\Services\SiChips\OrisSiException;
@@ -17,6 +18,7 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Support\HtmlString;
 use Throwable;
 
 class EditUserRaceProfile extends EditRecord
@@ -82,15 +84,18 @@ class EditUserRaceProfile extends EditRecord
     {
         return Action::make('sync_si_to_oris')
             ->label(__('si-chip.profile.sync_action'))
-            ->icon(LucideIcon::Upload)
+            ->icon(LucideIcon::ArrowUpFromLine)
             ->color('gray')
             ->visible(fn (): bool => $this->siComparison()?->canPushToOris() === true)
             ->requiresConfirmation()
             ->modalHeading(__('si-chip.profile.modal_heading'))
-            ->modalDescription(fn (): string => __('si-chip.profile.modal_description', [
-                'oris' => $this->chipLabels($this->siComparison()->orisChips ?? []) ?: __('si-chip.overview.columns.none'),
-                'dalin' => $this->chipLabels($this->siComparison()->dalinChips ?? []),
-            ]))
+            ->modalContent(fn (): HtmlString => SiChipModalText::make(
+                [
+                    ['label' => __('si-chip.profile.modal_oris'), 'chips' => $this->chipLabelList($this->siComparison()->orisChips ?? [])],
+                    ['label' => __('si-chip.profile.modal_dalin'), 'chips' => $this->chipLabelList($this->siComparison()->dalinChips ?? [])],
+                ],
+                note: __('si-chip.profile.modal_note'),
+            ))
             ->modalSubmitActionLabel(__('si-chip.profile.modal_submit'))
             ->modalCancelActionLabel(__('si-chip.profile.modal_cancel'))
             ->action(function (): void {
@@ -166,6 +171,15 @@ class EditUserRaceProfile extends EditRecord
         $profile = $this->getRecord();
 
         return $profile;
+    }
+
+    /**
+     * @param  list<SiChipData>  $chips
+     * @return list<string>
+     */
+    private function chipLabelList(array $chips): array
+    {
+        return array_map(fn (SiChipData $chip): string => $chip->label(), $chips);
     }
 
     /**

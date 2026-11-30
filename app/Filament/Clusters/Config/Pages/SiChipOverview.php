@@ -6,6 +6,7 @@ namespace App\Filament\Clusters\Config\Pages;
 
 use App\Enums\SiSyncStatus;
 use App\Filament\Clusters\Config\ConfigCluster;
+use App\Filament\Support\SiChipModalText;
 use App\Models\UserRaceProfile;
 use App\Services\SiChips\OrisSiClient;
 use App\Services\SiChips\OrisSiException;
@@ -21,6 +22,7 @@ use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Support\Enums\TextSize;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
@@ -28,6 +30,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Throwable;
 
 /**
@@ -139,7 +142,8 @@ class SiChipOverview extends Page implements HasForms, HasTable
                 TextColumn::make('status')
                     ->label(__('si-chip.overview.columns.status'))
                     ->state(fn (UserRaceProfile $record): SiSyncStatus => $this->comparisonFor($record)->status)
-                    ->badge(),
+                    ->badge()
+                    ->size(TextSize::Large),
             ])
             ->defaultSort('last_name')
             ->filters([
@@ -172,19 +176,22 @@ class SiChipOverview extends Page implements HasForms, HasTable
             ->recordActions([
                 Action::make('push_to_oris')
                     ->label(__('si-chip.overview.actions.push.label'))
-                    ->icon(LucideIcon::Upload)
+                    ->icon(LucideIcon::ArrowUpFromLine)
                     ->color('warning')
                     ->visible(fn (UserRaceProfile $record): bool => app(OrisSiClient::class)->isConfigured() && $this->comparisonFor($record)->canPushToOris())
                     ->requiresConfirmation()
                     ->modalHeading(__('si-chip.overview.actions.push.modal_heading'))
-                    ->modalDescription(function (UserRaceProfile $record): string {
+                    ->modalContent(function (UserRaceProfile $record): HtmlString {
                         $comparison = $this->comparisonFor($record);
 
-                        return __('si-chip.overview.actions.push.modal_description', [
-                            'name' => $record->user_race_full_name,
-                            'dalin' => implode(', ', $this->chipLabels($comparison->dalinChips)),
-                            'oris' => implode(', ', $this->chipLabels($comparison->orisChips)) ?: __('si-chip.overview.columns.none'),
-                        ]);
+                        return SiChipModalText::make(
+                            [
+                                ['label' => __('si-chip.overview.actions.push.modal_new'), 'chips' => $this->chipLabels($comparison->dalinChips)],
+                                ['label' => __('si-chip.overview.actions.push.modal_old'), 'chips' => $this->chipLabels($comparison->orisChips)],
+                            ],
+                            __('si-chip.overview.actions.push.modal_intro', ['name' => $record->user_race_full_name]),
+                            __('si-chip.overview.actions.push.modal_note'),
+                        );
                     })
                     ->modalSubmitActionLabel(__('si-chip.overview.actions.push.modal_submit'))
                     ->action(function (UserRaceProfile $record): void {
@@ -211,19 +218,21 @@ class SiChipOverview extends Page implements HasForms, HasTable
                     }),
                 Action::make('pull_from_oris')
                     ->label(__('si-chip.overview.actions.pull.label'))
-                    ->icon(LucideIcon::ArrowLeftRight)
+                    ->icon(LucideIcon::ArrowDownToLine)
                     ->color('gray')
                     ->visible(fn (UserRaceProfile $record): bool => $this->comparisonFor($record)->canPullFromOris())
                     ->requiresConfirmation()
                     ->modalHeading(__('si-chip.overview.actions.pull.modal_heading'))
-                    ->modalDescription(function (UserRaceProfile $record): string {
+                    ->modalContent(function (UserRaceProfile $record): HtmlString {
                         $comparison = $this->comparisonFor($record);
 
-                        return __('si-chip.overview.actions.pull.modal_description', [
-                            'name' => $record->user_race_full_name,
-                            'oris' => implode(', ', $this->chipLabels($comparison->orisChips)),
-                            'dalin' => implode(', ', $this->chipLabels($comparison->dalinChips)) ?: __('si-chip.overview.columns.none'),
-                        ]);
+                        return SiChipModalText::make(
+                            [
+                                ['label' => __('si-chip.overview.actions.pull.modal_new'), 'chips' => $this->chipLabels($comparison->orisChips)],
+                                ['label' => __('si-chip.overview.actions.pull.modal_old'), 'chips' => $this->chipLabels($comparison->dalinChips)],
+                            ],
+                            __('si-chip.overview.actions.pull.modal_intro', ['name' => $record->user_race_full_name]),
+                        );
                     })
                     ->modalSubmitActionLabel(__('si-chip.overview.actions.pull.modal_submit'))
                     ->action(function (UserRaceProfile $record): void {
