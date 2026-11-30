@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Clusters\Other\Resources\UserRaceProfiles;
 
+use App\Services\Mail\MailRecipient;
 use App\Filament\Clusters\Other\OtherCluster;
 use App\Shared\Helpers\AppHelper;
 use CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon;
@@ -167,7 +168,11 @@ class UserRaceProfileResource extends Resource implements HasShieldPermissions
                                     ->label(__('user-race-profile.table.zip')),
 
                                 TextInput::make('email')
-                                    ->label(__('user-race-profile.table.email')),
+                                    ->label(__('user-race-profile.table.email'))
+                                    ->trim()
+                                    ->email()
+                                    ->rule(MailRecipient::EMAIL_RULE)
+                                    ->maxLength(255),
                                 TextInput::make('phone')
                                     ->label(__('user-race-profile.table.phone')),
                             ])
