@@ -108,7 +108,10 @@ final class UserSendMail
      */
     private static function targetOptions(): array
     {
-        $options = [SendUserMail::TARGET_ALL => __('filament/user-setting.actions.send_mail.target_users_all')];
+        $options = [
+            SendUserMail::TARGET_ALL => __('filament/user-setting.actions.send_mail.target_users_all'),
+            SendUserMail::TARGET_ALL_WITH_RACE_PROFILES => __('filament/user-setting.actions.send_mail.target_users_all_with_race_profiles'),
+        ];
 
         foreach (self::TARGET_ROLES as $role) {
             $options[$role->value] = (string) $role->getLabel();

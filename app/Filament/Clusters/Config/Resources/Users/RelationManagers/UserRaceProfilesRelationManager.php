@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Clusters\Config\Resources\Users\RelationManagers;
 
+use App\Services\Mail\MailRecipient;
 use App\Services\OrisApiService;
 use Filament\Schemas\Schema;
 use Filament\Schemas\Components\Utilities\Set;
@@ -168,7 +169,11 @@ class UserRaceProfilesRelationManager extends RelationManager
                             ->label(__('user-race-profile.table.zip')),
 
                         TextInput::make('email')
-                            ->label(__('user-race-profile.table.email')),
+                            ->label(__('user-race-profile.table.email'))
+                            ->trim()
+                            ->email()
+                            ->rule(MailRecipient::EMAIL_RULE)
+                            ->maxLength(255),
                         TextInput::make('phone')
                             ->label(__('user-race-profile.table.phone')),
                     ])

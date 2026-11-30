@@ -23,7 +23,7 @@ class DemoUserRaceProfileSeeder extends Seeder
         $licences = ['A', 'B', 'C', 'D', 'E', null];
         $genders  = ['M', 'F'];
 
-        foreach ($users as $user) {
+        foreach ($users->values() as $index => $user) {
             $firstName = explode(' ', $user->name)[0] ?? $faker->firstName();
             $lastName  = explode(' ', $user->name)[1] ?? $faker->lastName();
             $gender    = $faker->randomElement($genders);
@@ -34,7 +34,8 @@ class DemoUserRaceProfileSeeder extends Seeder
                 'last_name'    => $lastName,
                 'reg_number'   => 'ABC' . $faker->unique()->randomNumber(4, true),
                 'gender'       => $gender,
-                'email'        => $user->email,
+                // Every fourth profile has its own address (e.g. a child's), the rest share the account one
+                'email'        => $index % 4 === 0 ? 'zavodnik' . $user->id . '@demo.cz' : $user->email,
                 'phone'        => $faker->phoneNumber(),
                 'city'         => $faker->city(),
                 'street'       => $faker->streetAddress(),

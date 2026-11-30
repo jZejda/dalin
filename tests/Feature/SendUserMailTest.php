@@ -9,8 +9,10 @@ use App\Filament\Pages\Jobs\SendUserMail;
 use App\Filament\Pages\UserSettings;
 use App\Mail\UserAppNotification;
 use App\Models\User;
+use App\Models\UserRaceProfile;
 use Filament\Forms\Components\Select;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 
@@ -60,6 +62,66 @@ it('queues the mail to each recipient and returns their count', function (): voi
     expect($count)->toBe(User::query()->where('active', 1)->role(AppRoles::EventMaster->value)->count());
     Mail::assertQueued(UserAppNotification::class, fn (UserAppNotification $mail): bool => $mail->hasTo($this->eventMaster->email));
     Mail::assertNotQueued(UserAppNotification::class, fn (UserAppNotification $mail): bool => $mail->hasTo($this->inactiveMember->email));
+});
+
+function recipientEmails(array $targets): array
+{
+    return (new SendUserMail('Předmět', 'Obsah', null, $targets))->recipients()->pluck('email')->all();
+}
+
+it('adds addresses of active race profiles of active users', function (): void {
+    UserRaceProfile::factory()->create(['user_id' => $this->member->id, 'email' => 'dite@example.com']);
+    UserRaceProfile::factory()->inactive()->create(['user_id' => $this->member->id, 'email' => 'neaktivni-profil@example.com']);
+    UserRaceProfile::factory()->create(['user_id' => $this->inactiveMember->id, 'email' => 'profil-neaktivniho@example.com']);
+
+    expect(recipientEmails([SendUserMail::TARGET_ALL_WITH_RACE_PROFILES]))
+        ->toContain($this->member->email, $this->withoutRole->email, 'dite@example.com')
+        ->not->toContain($this->inactiveMember->email, 'neaktivni-profil@example.com', 'profil-neaktivniho@example.com')
+        ->and(recipientEmails([SendUserMail::TARGET_ALL]))->not->toContain('dite@example.com');
+});
+
+it('mails every unique address only once', function (): void {
+    Mail::fake();
+    UserRaceProfile::factory()->create(['user_id' => $this->member->id, 'email' => Str::upper($this->member->email)]);
+    UserRaceProfile::factory()->create(['user_id' => $this->member->id, 'email' => 'rodic@example.com']);
+    UserRaceProfile::factory()->create(['user_id' => $this->eventMaster->id, 'email' => ' Rodic@Example.com ']);
+
+    $targets = [SendUserMail::TARGET_ALL, SendUserMail::TARGET_ALL_WITH_RACE_PROFILES, AppRoles::Member->value];
+    $emails = array_map(Str::lower(...), recipientEmails($targets));
+    $count = (new SendUserMail('Předmět', 'Obsah', null, $targets))->send();
+
+    expect($emails)->toBe(array_values(array_unique($emails)))
+        ->toContain('rodic@example.com', Str::lower($this->member->email))
+        ->and($count)->toBe(count($emails));
+    Mail::assertQueuedCount($count);
+    expect(Mail::queued(UserAppNotification::class, fn (UserAppNotification $mail): bool => $mail->hasTo('rodic@example.com')))
+        ->toHaveCount(1);
+});
+
+it('skips empty and invalid race profile addresses', function (?string $email): void {
+    $usersOnly = count(recipientEmails([SendUserMail::TARGET_ALL]));
+    UserRaceProfile::factory()->create(['user_id' => $this->member->id, 'email' => $email]);
+
+    expect(recipientEmails([SendUserMail::TARGET_ALL_WITH_RACE_PROFILES]))->toHaveCount($usersOnly);
+})->with([
+    'missing' => [null],
+    'empty' => [''],
+    'not an address' => ['nemá'],
+    'two addresses' => ['a@example.com, b@example.com'],
+    'no top level domain' => ['jan@localhost'],
+]);
+
+it('localizes the mail to a race profile address by the account locale', function (): void {
+    Mail::fake();
+    $this->member->update(['locale' => 'en']);
+    UserRaceProfile::factory()->create(['user_id' => $this->member->id, 'email' => 'child@example.com']);
+
+    (new SendUserMail('Subject', 'Content', null, [SendUserMail::TARGET_ALL_WITH_RACE_PROFILES]))->send();
+
+    Mail::assertQueued(
+        UserAppNotification::class,
+        fn (UserAppNotification $mail): bool => $mail->hasTo('child@example.com') && $mail->locale === 'en',
+    );
 });
 
 it('builds a help link to a docs page anchor', function (): void {
