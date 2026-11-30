@@ -533,3 +533,44 @@ describe('review fixes', function (): void {
             ->assertHasFormErrors(['si']);
     });
 });
+
+describe('sync dialog text', function (): void {
+    it('puts every chip on its own bullet and escapes the text', function (): void {
+        $html = (string) App\Filament\Support\SiChipModalText::make(
+            [
+                ['label' => 'V ORISu máš:', 'chips' => ['8525164 · OB · SI bezkontaktní', '897375 · OB · SI kontaktní']],
+                ['label' => 'V Dalinu máš:', 'chips' => []],
+            ],
+            note: 'Chceš <b>aktualizovat</b>?',
+        );
+
+        expect(substr_count($html, '<li>'))->toBe(3)
+            ->and($html)->toContain('<li>8525164 · OB · SI bezkontaktní</li>')
+            ->and($html)->toContain('<li>897375 · OB · SI kontaktní</li>')
+            ->and($html)->toContain('<li>—</li>')
+            ->and($html)->toContain('&lt;b&gt;aktualizovat&lt;/b&gt;');
+    });
+
+    it('shows the profile dialog with one bullet per chip', function (): void {
+        $user = actingAsSuperAdmin();
+        $profile = UserRaceProfile::factory()->create(['si' => 555, 'oris_id' => '77', 'user_id' => $user->id, 'gender' => 'H']);
+        UserRaceProfileChip::factory()->create(['user_race_profile_id' => $profile->id, 'si' => 897375, 'sport' => SiChipSport::Ob, 'type' => SiChipType::Contact]);
+
+        $client = pushableClient([77 => new OrisClubMember(77, 1077, 'ABM0001', [
+            new SiChipData(111, SiChipSport::Ob, SiChipType::Contactless),
+            new SiChipData(897375, SiChipSport::Ob, SiChipType::Contact),
+        ], completePerson())]);
+        app()->instance(OrisSiClient::class, $client);
+
+        $component = Livewire::test(App\Filament\Clusters\Other\Resources\UserRaceProfiles\Pages\EditUserRaceProfile::class, ['record' => $profile->getKey()])
+            ->mountAction('sync_si_to_oris');
+
+        $content = (string) $component->instance()->getMountedAction()->getModalContent();
+
+        expect($content)
+            ->toContain('<li>111 · OB · SI bezkontaktní</li>')
+            ->toContain('<li>897375 · OB · SI kontaktní</li>')
+            ->toContain('<li>555</li>')
+            ->and(substr_count($content, '<li>'))->toBe(4);
+    });
+});

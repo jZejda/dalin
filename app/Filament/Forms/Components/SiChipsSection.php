@@ -8,6 +8,7 @@ use App\Enums\SiChipSport;
 use App\Enums\SiChipType;
 use Closure;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -54,7 +55,11 @@ final class SiChipsSection
                     ->maxItems(self::MAX_EXTRA_CHIPS)
                     ->addActionLabel(__('si-chip.form.add_chip'))
                     ->defaultItems(0)
-                    ->columns(3)
+                    ->table([
+                        TableColumn::make(__('si-chip.form.si'))->markAsRequired()->width('30%'),
+                        TableColumn::make(__('si-chip.form.sport'))->width('25%'),
+                        TableColumn::make(__('si-chip.form.type')),
+                    ])
                     ->columnSpanFull()
                     ->schema([
                         TextInput::make('si')
