@@ -86,6 +86,44 @@ return [
         'error_title'  => 'Chyba',
     ],
 
+    'api_key' => [
+        'hash' => [
+            'heading' => 'Hash API klíče',
+            'description' => 'Tento hash použijte v hlavičce x-apikey při volání API. Zůstane viditelný i po obnovení stránky.',
+        ],
+        'active' => [
+            'heading' => 'Aktivní API klíč',
+            'description' => 'Máte aktivní API klíč. Hash klíče je zobrazen výše. Můžete jej přegenerovat (starý klíč přestane fungovat) nebo smazat.',
+        ],
+        'none' => [
+            'heading' => 'Žádný API klíč',
+            'description' => 'Nemáte vygenerovaný API klíč. Vygenerujte si jej pro přístup k API.',
+        ],
+        'important' => [
+            'heading' => 'Důležité informace',
+            'hash_visible' => 'Hash API klíče je zobrazen výše a zůstane viditelný i po obnovení stránky',
+            'header' => 'Použijte hash v hlavičce x-apikey při volání API',
+            'secret' => 'Uchovávejte hash v tajnosti a nesdílejte jej s nikým',
+            'manage' => 'Klíč můžete kdykoliv přegenerovat nebo smazat',
+            'regenerate' => 'Po přegenerování přestane starý klíč fungovat',
+        ],
+    ],
+
+    'calendar' => [
+        'none' => [
+            'heading' => 'Žádný kalendářový token',
+            'description' => 'Nemáte vygenerovaný token. Vygenerujte si jej pro přístup k vašim osobním iCalendar kanálům.',
+        ],
+        'important' => [
+            'heading' => 'Důležité informace',
+            'purpose' => 'Token slouží pro přístup k vašim osobním iCalendar kanálům',
+            'visible' => 'Adresy kanálů jsou vždy viditelné, dokud máte aktivní token',
+            'manage' => 'Token můžete kdykoliv přegenerovat nebo zrušit',
+            'regenerate' => 'Po přegenerování přestane starý token fungovat',
+            'apps' => 'Používejte odkaz na kanál v aplikacích podporujících iCalendar (např. Google Calendar, Apple Calendar, Outlook)',
+        ],
+    ],
+
     'actions' => [
         'generate_api_key' => [
             'notification_title' => 'API klíč vygenerován',

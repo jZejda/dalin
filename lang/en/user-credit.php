@@ -181,6 +181,11 @@ return [
             'unassigned_count' => 'Number of unassigned',
         ],
     ],
+    'balance_warning' => [
+        'heading' => 'Warning',
+        'blocked' => 'Your account balance is too low (:balance Kč), so you cannot enter races at the moment.',
+        'negative' => 'Your account balance is low (:balance Kč). If it drops below the limit, you will not be able to enter races.',
+    ],
     'notes_popover' => [
         'aria_label' => 'Payment comments (:count)',
         'unknown_author' => 'Unknown author',

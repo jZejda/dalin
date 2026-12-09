@@ -1,5 +1,5 @@
 @php
-    use App\Enums\UserParamType;use App\Models\User;use App\Shared\Helpers\AppHelper;use App\Shared\Helpers\EmptyType;
+    use App\Models\User;use App\Shared\Helpers\AppHelper;use App\Shared\Helpers\EmptyType;
     use App\Models\SportEvent;
     use App\Models\SportClass;
     use App\Models\SportService;
@@ -15,9 +15,6 @@
     /** @var User $user */
     $user = auth()->user();
 
-    /* @var int $userCreditLimit */
-    $userCreditLimit = config('site-config.club.user_credit_limit');
-
 @endphp
 
 {{--<script src="https://cdn.tailwindcss.com"></script>--}}
@@ -25,23 +22,7 @@
 
 <x-filament::page>
 
-    @if( $user->getParam(UserParamType::UserActualBalance) < $userCreditLimit)
-        <div
-            class="bg-red-100 border border-red-200 text-sm text-red-800 rounded-lg p-4 dark:bg-red-800/10 dark:border-red-900 dark:text-red-500"
-            role="alert">
-            <span class="font-bold">Upozornění</span> pro nízký stav osobního
-            konta {{ $user->getParam(UserParamType::UserActualBalance) }}Kč se aktuálně není možné přihlásit na závody.
-        </div>
-    @elseif($user->getParam(UserParamType::UserActualBalance) < 0)
-        <div
-            class="bg-yellow-100 border border-yellow-200 text-sm text-yellow-800 rounded-lg p-4 dark:bg-yellow-800/10 dark:border-yellow-900 dark:text-yellow-500"
-            role="alert">
-            <span class="font-bold">Upozornění</span> stav osobního konta je
-            nízky {{ $user->getParam(UserParamType::UserActualBalance) }}Kč. Při poklesu pod hranici se nebude možné
-            přihlásit do závodů.
-        </div>
-
-    @endif
+    <x-credit-balance-callout :user="$user" />
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="z-0 md:col-span-2 border border-gray-300 dark:border-gray-700">
             <div>
@@ -81,17 +62,21 @@
             <p class="mb-2 text-gray-500 dark:text-gray-400">{{ $record->alt_name }}</p>
 
             @if (EmptyType::stringNotEmpty($record->event_info))
-                <div class="p-2 text-sm text-green-800 rounded-lg bg-green-50 dark:bg-gray-800 dark:text-green-400"
-                     role="alert">
-                    {{ $record->event_info }}
-                </div>
+                <x-filament::callout
+                    color="success"
+                    :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::Info"
+                    :description="$record->event_info"
+                    class="mb-2"
+                />
             @endif
 
             @if (EmptyType::stringNotEmpty($record->event_warning))
-                <div class="p-2 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-gray-800 dark:text-yellow-300"
-                     role="alert">
-                    {{ $record->event_warning }}
-                </div>
+                <x-filament::callout
+                    color="warning"
+                    :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::TriangleAlert"
+                    :description="$record->event_warning"
+                    class="mb-2"
+                />
             @endif
 
             @if(count($classes) > 0)

@@ -255,19 +255,11 @@
         </div>
     @else
         <div class="space-y-3">
-            <div class="bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-800 rounded-lg p-4">
-                <div class="flex items-center gap-2 mb-2">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                    </svg>
-                    <span class="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        Žádný kalendářový token
-                    </span>
-                </div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">
-                    Nemáte vygenerovaný token. Vygenerujte si jej pro přístup k vašim osobním iCalendar kanálům.
-                </p>
-            </div>
+            <x-filament::callout
+                :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::Lock"
+                :heading="__('user-mail-notification.calendar.none.heading')"
+                :description="__('user-mail-notification.calendar.none.description')"
+            />
 
             <button
                 type="button"
@@ -282,25 +274,19 @@
         </div>
     @endif
 
-    <div class="bg-info-50 dark:bg-info-900/20 border border-info-200 dark:border-info-800 rounded-lg p-4">
-        <div class="flex gap-3">
-            <div class="flex-shrink-0">
-                <svg class="w-5 h-5 text-info-600 dark:text-info-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-            </div>
-            <div class="flex-1">
-                <h4 class="text-sm font-medium text-info-800 dark:text-info-200 mb-1">
-                    Důležité informace
-                </h4>
-                <ul class="text-sm text-info-700 dark:text-info-300 space-y-1 list-disc list-inside">
-                    <li>Token slouží pro přístup k vašim osobním iCalendar kanálům</li>
-                    <li>Adresy kanálů jsou vždy viditelné, dokud máte aktivní token</li>
-                    <li>Token můžete kdykoliv přegenerovat nebo zrušit</li>
-                    <li>Po přegenerování přestane starý token fungovat</li>
-                    <li>Používejte odkaz na kanál v aplikacích podporujících iCalendar (např. Google Calendar, Apple Calendar, Outlook)</li>
-                </ul>
-            </div>
-        </div>
-    </div>
+    <x-filament::callout
+        color="info"
+        :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::Info"
+        :heading="__('user-mail-notification.calendar.important.heading')"
+    >
+        <x-slot name="footer">
+            <ul class="text-sm text-gray-700 dark:text-gray-300 space-y-1 list-disc list-inside">
+                <li>{{ __('user-mail-notification.calendar.important.purpose') }}</li>
+                <li>{{ __('user-mail-notification.calendar.important.visible') }}</li>
+                <li>{{ __('user-mail-notification.calendar.important.manage') }}</li>
+                <li>{{ __('user-mail-notification.calendar.important.regenerate') }}</li>
+                <li>{{ __('user-mail-notification.calendar.important.apps') }}</li>
+            </ul>
+        </x-slot>
+    </x-filament::callout>
 </div>

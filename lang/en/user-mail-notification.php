@@ -86,6 +86,44 @@ return [
         'error_title'  => 'Error',
     ],
 
+    'api_key' => [
+        'hash' => [
+            'heading' => 'API key hash',
+            'description' => 'Send this hash in the x-apikey header when calling the API. It stays visible after reloading the page.',
+        ],
+        'active' => [
+            'heading' => 'Active API key',
+            'description' => 'You have an active API key. Its hash is shown above. You can regenerate it (the old key stops working) or delete it.',
+        ],
+        'none' => [
+            'heading' => 'No API key',
+            'description' => 'You have not generated an API key yet. Generate one to access the API.',
+        ],
+        'important' => [
+            'heading' => 'Important information',
+            'hash_visible' => 'The API key hash is shown above and stays visible after reloading the page',
+            'header' => 'Send the hash in the x-apikey header when calling the API',
+            'secret' => 'Keep the hash secret and do not share it with anyone',
+            'manage' => 'You can regenerate or delete the key at any time',
+            'regenerate' => 'After regeneration the old key stops working',
+        ],
+    ],
+
+    'calendar' => [
+        'none' => [
+            'heading' => 'No calendar token',
+            'description' => 'You have not generated a token yet. Generate one to access your personal iCalendar feeds.',
+        ],
+        'important' => [
+            'heading' => 'Important information',
+            'purpose' => 'The token gives access to your personal iCalendar feeds',
+            'visible' => 'Feed addresses stay visible as long as you have an active token',
+            'manage' => 'You can regenerate or revoke the token at any time',
+            'regenerate' => 'After regeneration the old token stops working',
+            'apps' => 'Use the feed link in apps that support iCalendar (e.g. Google Calendar, Apple Calendar, Outlook)',
+        ],
+    ],
+
     'actions' => [
         'generate_api_key' => [
             'notification_title' => 'API key generated',
