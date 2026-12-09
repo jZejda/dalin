@@ -104,10 +104,13 @@ return [
     ],
 
     'profile' => [
+        'differs_heading' => 'The chip in ORIS differs',
+        'not_linked_heading' => 'Registration not found in ORIS',
+        'not_linked_description' => 'This registration is not among the club members in ORIS, so the chips cannot be compared or sent there. Check the registration number.',
         'sync_action' => 'Sync chip to ORIS',
-        'differs_notice' => 'The chip in ORIS differs. In ORIS: :oris. In Dalin: :dalin.',
+        'differs_notice' => 'In ORIS: :oris. In Dalin: :dalin.',
         'modal_heading' => 'Update the chip in ORIS too?',
-        'modal_oris' => 'In ORIS you have:',
+        'modal_oris' => 'In ORIS you have (these chips will be overwritten):',
         'modal_dalin' => 'In Dalin you have:',
         'modal_note' => 'It is better to keep the chip up to date in both systems - entering directly at races and relay rosters use the chip from ORIS. Do you want to update it in ORIS too?',
         'modal_submit' => 'Yes, update in ORIS',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Clusters\Other\Resources\UserRaceProfiles\Pages;
 
+use App\Enums\SiSyncStatus;
 use App\Filament\Clusters\Other\Resources\UserRaceProfiles\UserRaceProfileResource;
 use App\Filament\Support\SiChipModalText;
 use App\Models\UserRaceProfile;
@@ -18,7 +19,9 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
-use Illuminate\Support\HtmlString;
+use Filament\Schemas\Components\Callout;
+use Filament\Schemas\Schema;
+use Illuminate\Contracts\View\View;
 use Throwable;
 
 class EditUserRaceProfile extends EditRecord
@@ -34,23 +37,42 @@ class EditUserRaceProfile extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            $this->syncSiToOrisAction(),
             DeleteAction::make(),
         ];
     }
 
-    public function getSubheading(): ?string
+    public function content(Schema $schema): Schema
     {
-        $comparison = $this->siComparison();
+        return $schema
+            ->components([
+                $this->siDiffersCallout(),
+                $this->siNotLinkedCallout(),
+                $this->getFormContentComponent(),
+                $this->getRelationManagersContentComponent(),
+            ]);
+    }
 
-        if (! $comparison instanceof SiChipComparison || ! $comparison->status->isDifference()) {
-            return null;
-        }
+    private function siDiffersCallout(): Callout
+    {
+        return Callout::make(__('si-chip.profile.differs_heading'))
+            ->warning()
+            ->icon(LucideIcon::TriangleAlert)
+            ->visible(fn (): bool => $this->siComparison()?->status->isDifference() === true)
+            ->description(fn (): string => __('si-chip.profile.differs_notice', [
+                'oris' => $this->chipLabels($this->siComparison()->orisChips ?? []),
+                'dalin' => $this->chipLabels($this->siComparison()->dalinChips ?? []),
+            ]))
+            ->actions([
+                $this->syncSiToOrisAction()->button(),
+            ]);
+    }
 
-        return __('si-chip.profile.differs_notice', [
-            'oris' => $this->chipLabels($comparison->orisChips),
-            'dalin' => $this->chipLabels($comparison->dalinChips),
-        ]);
+    private function siNotLinkedCallout(): Callout
+    {
+        return Callout::make(__('si-chip.profile.not_linked_heading'))
+            ->icon(LucideIcon::Unlink)
+            ->visible(fn (): bool => $this->siComparison()?->status === SiSyncStatus::NotLinked)
+            ->description(__('si-chip.profile.not_linked_description'));
     }
 
     protected function beforeSave(): void
@@ -76,22 +98,25 @@ class EditUserRaceProfile extends EditRecord
         $this->siComparisonLoaded = false;
 
         if ($this->siComparison()?->canPushToOris() === true) {
-            $this->mountAction('sync_si_to_oris');
+            $this->mountAction('syncSiToOris');
         }
     }
 
-    private function syncSiToOrisAction(): Action
+    /**
+     * Resolved by name: from the callout button and right after saving.
+     */
+    protected function syncSiToOrisAction(): Action
     {
-        return Action::make('sync_si_to_oris')
+        return Action::make('syncSiToOris')
             ->label(__('si-chip.profile.sync_action'))
             ->icon(LucideIcon::ArrowUpFromLine)
             ->color('gray')
             ->visible(fn (): bool => $this->siComparison()?->canPushToOris() === true)
             ->requiresConfirmation()
             ->modalHeading(__('si-chip.profile.modal_heading'))
-            ->modalContent(fn (): HtmlString => SiChipModalText::make(
+            ->modalContent(fn (): View => SiChipModalText::make(
                 [
-                    ['label' => __('si-chip.profile.modal_oris'), 'chips' => $this->chipLabelList($this->siComparison()->orisChips ?? [])],
+                    ['label' => __('si-chip.profile.modal_oris'), 'chips' => $this->chipLabelList($this->siComparison()->orisChips ?? []), 'overwritten' => true],
                     ['label' => __('si-chip.profile.modal_dalin'), 'chips' => $this->chipLabelList($this->siComparison()->dalinChips ?? [])],
                 ],
                 note: __('si-chip.profile.modal_note'),
@@ -122,7 +147,7 @@ class EditUserRaceProfile extends EditRecord
     }
 
     /**
-     * Comparison with ORIS, or null when ORIS is not available / the profile is not linked to it.
+     * Comparison with ORIS, or null when ORIS is not available.
      */
     private function siComparison(): ?SiChipComparison
     {
@@ -148,7 +173,7 @@ class EditUserRaceProfile extends EditRecord
             return null;
         }
 
-        return $this->siComparison = $comparison->orisMember === null ? null : $comparison;
+        return $this->siComparison = $comparison;
     }
 
     /**
@@ -187,6 +212,6 @@ class EditUserRaceProfile extends EditRecord
      */
     private function chipLabels(array $chips): string
     {
-        return implode(', ', array_map(fn (SiChipData $chip): string => $chip->label(), $chips));
+        return $chips === [] ? '—' : implode(', ', $this->chipLabelList($chips));
     }
 }
