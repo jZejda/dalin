@@ -181,6 +181,11 @@ return [
             'unassigned_count' => 'Počet nepřiřazených',
         ],
     ],
+    'balance_warning' => [
+        'heading' => 'Upozornění',
+        'blocked' => 'Pro nízký stav osobního konta (:balance Kč) se aktuálně není možné přihlásit na závody.',
+        'negative' => 'Stav osobního konta je nízký (:balance Kč). Při poklesu pod hranici se nebude možné přihlásit na závody.',
+    ],
     'notes_popover' => [
         'aria_label' => 'Komentáře k platbě (:count)',
         'unknown_author' => 'Neznámý autor',

@@ -1,53 +1,37 @@
 <div class="space-y-4">
     @if($hasApiKey && $apiKey)
-        <div class="bg-success-50 dark:bg-success-900/20 border border-success-200 dark:border-success-800 rounded-lg p-4">
-            <div class="flex items-start gap-3">
-                <div class="flex-shrink-0">
-                    <svg class="w-5 h-5 text-success-600 dark:text-success-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                </div>
-                <div class="flex-1">
-                    <h3 class="text-sm font-medium text-success-800 dark:text-success-200 mb-2">
-                        API klíč hash
-                    </h3>
-                    <p class="text-sm text-success-700 dark:text-success-300 mb-3">
-                        Toto je hash vašeho API klíče. Použijte tento hash v hlavičce <code class="bg-white dark:bg-gray-800 px-1 py-0.5 rounded">x-apikey</code> při volání API. Hash zůstane viditelný i po obnovení stránky.
-                    </p>
-                    <div class="flex gap-2">
-                        <div class="flex-1 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg p-3 font-mono text-sm break-all">
-                            {{ $apiKey }}
-                        </div>
-                        <button
-                            type="button"
-                            onclick="navigator.clipboard.writeText('{{ $apiKey }}'); $wire.call('copyApiKey')"
-                            class="flex-shrink-0 px-4 py-2 bg-success-600 hover:bg-success-700 text-white rounded-lg transition-colors"
-                        >
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                            </svg>
-                        </button>
+        <x-filament::callout
+            color="success"
+            :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::CircleCheck"
+            :heading="__('user-mail-notification.api_key.hash.heading')"
+            :description="__('user-mail-notification.api_key.hash.description')"
+        >
+            <x-slot name="footer">
+                <div class="flex w-full gap-2">
+                    <div class="flex-1 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg p-3 font-mono text-sm break-all">
+                        {{ $apiKey }}
                     </div>
+                    <button
+                        type="button"
+                        onclick="navigator.clipboard.writeText('{{ $apiKey }}'); $wire.call('copyApiKey')"
+                        class="flex-shrink-0 px-4 py-2 bg-success-600 hover:bg-success-700 text-white rounded-lg transition-colors"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                    </button>
                 </div>
-            </div>
-        </div>
+            </x-slot>
+        </x-filament::callout>
     @endif
 
     @if($hasApiKey)
         <div class="space-y-3">
-            <div class="bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-800 rounded-lg p-4">
-                <div class="flex items-center gap-2 mb-2">
-                    <svg class="w-5 h-5 text-success-600 dark:text-success-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
-                    </svg>
-                    <span class="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        Aktivní API klíč
-                    </span>
-                </div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">
-                    Máte aktivní API klíč. Hash klíče je zobrazen výše. Můžete jej přegenerovat (starý klíč přestane fungovat) nebo smazat.
-                </p>
-            </div>
+            <x-filament::callout
+                :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::KeyRound"
+                :heading="__('user-mail-notification.api_key.active.heading')"
+                :description="__('user-mail-notification.api_key.active.description')"
+            />
 
             <div class="flex gap-3">
                 <button
@@ -77,19 +61,11 @@
         </div>
     @else
         <div class="space-y-3">
-            <div class="bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-800 rounded-lg p-4">
-                <div class="flex items-center gap-2 mb-2">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                    </svg>
-                    <span class="text-sm font-medium text-gray-900 dark:text-gray-100">
-                        Žádný API klíč
-                    </span>
-                </div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">
-                    Nemáte vygenerovaný API klíč. Vygenerujte si jej pro přístup k API.
-                </p>
-            </div>
+            <x-filament::callout
+                :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::Lock"
+                :heading="__('user-mail-notification.api_key.none.heading')"
+                :description="__('user-mail-notification.api_key.none.description')"
+            />
 
             <button
                 type="button"
@@ -104,25 +80,19 @@
         </div>
     @endif
 
-    <div class="bg-info-50 dark:bg-info-900/20 border border-info-200 dark:border-info-800 rounded-lg p-4">
-        <div class="flex gap-3">
-            <div class="flex-shrink-0">
-                <svg class="w-5 h-5 text-info-600 dark:text-info-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-            </div>
-            <div class="flex-1">
-                <h4 class="text-sm font-medium text-info-800 dark:text-info-200 mb-1">
-                    Důležité informace
-                </h4>
-                <ul class="text-sm text-info-700 dark:text-info-300 space-y-1 list-disc list-inside">
-                    <li>Hash API klíče je zobrazen výše a zůstane viditelný i po obnovení stránky</li>
-                    <li>Použijte hash v hlavičce <code class="bg-white dark:bg-gray-800 px-1 py-0.5 rounded">x-apikey</code> při volání API</li>
-                    <li>Uchovávejte hash v tajnosti a nesdílejte jej s nikým</li>
-                    <li>Klíč můžete kdykoliv přegenerovat nebo smazat</li>
-                    <li>Po přegenerování přestane starý klíč fungovat</li>
-                </ul>
-            </div>
-        </div>
-    </div>
+    <x-filament::callout
+        color="info"
+        :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::Info"
+        :heading="__('user-mail-notification.api_key.important.heading')"
+    >
+        <x-slot name="footer">
+            <ul class="text-sm text-gray-700 dark:text-gray-300 space-y-1 list-disc list-inside">
+                <li>{{ __('user-mail-notification.api_key.important.hash_visible') }}</li>
+                <li>{{ __('user-mail-notification.api_key.important.header') }}</li>
+                <li>{{ __('user-mail-notification.api_key.important.secret') }}</li>
+                <li>{{ __('user-mail-notification.api_key.important.manage') }}</li>
+                <li>{{ __('user-mail-notification.api_key.important.regenerate') }}</li>
+            </ul>
+        </x-slot>
+    </x-filament::callout>
 </div>
