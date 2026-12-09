@@ -29,8 +29,9 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
+use Illuminate\Database\Eloquent\Builder;
 use Throwable;
 
 /**
@@ -67,25 +68,23 @@ class SiChipOverview extends Page implements HasForms, HasTable
         return __('si-chip.overview.title');
     }
 
-    public function mount(): void
+    /**
+     * Why the ORIS column is empty, shown as a callout above the table; null when ORIS was read fine.
+     *
+     * @return array{configured: bool, message: string}|null
+     */
+    public function orisProblem(): ?array
     {
         $this->comparisons();
 
         if ($this->orisError === null) {
-            return;
+            return null;
         }
 
-        // A site without the club key (or the demo) is not an error, only a missing setup.
-        $notification = Notification::make()
-            ->body($this->orisError);
-
-        if (app(OrisSiClient::class)->isConfigured()) {
-            $notification->title(__('si-chip.overview.load_failed'))->danger()->persistent();
-        } else {
-            $notification->title(__('si-chip.overview.not_configured'))->warning();
-        }
-
-        $notification->send();
+        return [
+            'configured' => app(OrisSiClient::class)->isConfigured(),
+            'message' => $this->orisError,
+        ];
     }
 
     protected function getHeaderActions(): array
@@ -125,8 +124,14 @@ class SiChipOverview extends Page implements HasForms, HasTable
             ->columns([
                 TextColumn::make('user_race_full_name')
                     ->label(__('si-chip.overview.columns.member'))
-                    ->state(fn (UserRaceProfile $record): string => $record->last_name.' '.$record->first_name)
-                    ->description(fn (UserRaceProfile $record): string => $record->reg_number)
+                    ->state(fn (UserRaceProfile $record): string => $record->user_race_full_name)
+                    ->html()
+                    ->formatStateUsing(fn (UserRaceProfile $record): HtmlString => new HtmlString(
+                        (string) view('components.race-profile-identity', [
+                            'profile' => $record,
+                            'size' => 'sm',
+                        ])
+                    ))
                     ->searchable(['first_name', 'last_name', 'reg_number'])
                     ->sortable(['last_name', 'first_name']),
                 TextColumn::make('dalin_chips')
@@ -181,13 +186,13 @@ class SiChipOverview extends Page implements HasForms, HasTable
                     ->visible(fn (UserRaceProfile $record): bool => app(OrisSiClient::class)->isConfigured() && $this->comparisonFor($record)->canPushToOris())
                     ->requiresConfirmation()
                     ->modalHeading(__('si-chip.overview.actions.push.modal_heading'))
-                    ->modalContent(function (UserRaceProfile $record): HtmlString {
+                    ->modalContent(function (UserRaceProfile $record): View {
                         $comparison = $this->comparisonFor($record);
 
                         return SiChipModalText::make(
                             [
                                 ['label' => __('si-chip.overview.actions.push.modal_new'), 'chips' => $this->chipLabels($comparison->dalinChips)],
-                                ['label' => __('si-chip.overview.actions.push.modal_old'), 'chips' => $this->chipLabels($comparison->orisChips)],
+                                ['label' => __('si-chip.overview.actions.push.modal_old'), 'chips' => $this->chipLabels($comparison->orisChips), 'overwritten' => true],
                             ],
                             __('si-chip.overview.actions.push.modal_intro', ['name' => $record->user_race_full_name]),
                             __('si-chip.overview.actions.push.modal_note'),
@@ -223,13 +228,13 @@ class SiChipOverview extends Page implements HasForms, HasTable
                     ->visible(fn (UserRaceProfile $record): bool => $this->comparisonFor($record)->canPullFromOris())
                     ->requiresConfirmation()
                     ->modalHeading(__('si-chip.overview.actions.pull.modal_heading'))
-                    ->modalContent(function (UserRaceProfile $record): HtmlString {
+                    ->modalContent(function (UserRaceProfile $record): View {
                         $comparison = $this->comparisonFor($record);
 
                         return SiChipModalText::make(
                             [
                                 ['label' => __('si-chip.overview.actions.pull.modal_new'), 'chips' => $this->chipLabels($comparison->orisChips)],
-                                ['label' => __('si-chip.overview.actions.pull.modal_old'), 'chips' => $this->chipLabels($comparison->dalinChips)],
+                                ['label' => __('si-chip.overview.actions.pull.modal_old'), 'chips' => $this->chipLabels($comparison->dalinChips), 'overwritten' => true],
                             ],
                             __('si-chip.overview.actions.pull.modal_intro', ['name' => $record->user_race_full_name]),
                         );

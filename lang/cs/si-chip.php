@@ -104,10 +104,13 @@ return [
     ],
 
     'profile' => [
+        'differs_heading' => 'Čip v ORISu se liší',
+        'not_linked_heading' => 'Registrace nebyla v ORISu nalezena',
+        'not_linked_description' => 'Mezi členy klubu v ORISu tato registrace není, takže čipy nelze porovnat ani do ORISu odeslat. Zkontroluj registrační číslo.',
         'sync_action' => 'Synchronizovat čip do ORISu',
-        'differs_notice' => 'Čip v ORISu se liší. V ORISu: :oris. V Dalinu: :dalin.',
+        'differs_notice' => 'V ORISu: :oris. V Dalinu: :dalin.',
         'modal_heading' => 'Aktualizovat čip také v ORISu?',
-        'modal_oris' => 'V ORISu máš:',
+        'modal_oris' => 'V ORISu máš (tyto čipy se přepíšou):',
         'modal_dalin' => 'V Dalinu máš:',
         'modal_note' => 'Je lepší mít čip aktuální v obou systémech - na přihlášení přímo na závodech a na soupisky štafet se bere čip z ORISu. Chceš ho aktualizovat i v ORISu?',
         'modal_submit' => 'Ano, aktualizovat v ORISu',

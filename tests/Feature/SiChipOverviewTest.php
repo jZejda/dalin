@@ -15,6 +15,7 @@ use App\Services\SiChips\OrisSiException;
 use App\Services\SiChips\SiChipComparator;
 use App\Services\SiChips\SiChipData;
 use App\Services\SiChips\SiChipImporter;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
 function orisMember(int $userId, array $chips, string $regNum = 'ABM0001'): OrisClubMember
@@ -347,7 +348,7 @@ describe('profile edit page', function (): void {
         Livewire::test(App\Filament\Clusters\Other\Resources\UserRaceProfiles\Pages\EditUserRaceProfile::class, ['record' => $profile->getKey()])
             ->fillForm(['si' => 555])
             ->call('save')
-            ->assertActionMounted('sync_si_to_oris');
+            ->assertActionMounted('syncSiToOris');
     });
 
     it('does not ask when the chips are the same in both systems', function (): void {
@@ -362,7 +363,7 @@ describe('profile edit page', function (): void {
         Livewire::test(App\Filament\Clusters\Other\Resources\UserRaceProfiles\Pages\EditUserRaceProfile::class, ['record' => $profile->getKey()])
             ->fillForm(['si' => 555])
             ->call('save')
-            ->assertActionNotMounted('sync_si_to_oris');
+            ->assertActionNotMounted('syncSiToOris');
     });
 });
 
@@ -469,7 +470,20 @@ describe('review fixes', function (): void {
         app()->instance(OrisSiClient::class, $client);
 
         Livewire::test(SiChipOverview::class)
-            ->assertNotified(__('si-chip.overview.not_configured'));
+            ->assertSee(__('si-chip.overview.not_configured'))
+            ->assertSeeHtml('fi-color-warning')
+            ->assertNotNotified();
+    });
+
+    it('keeps an error callout above the table when ORIS cannot be read', function (): void {
+        actingAsSuperAdmin();
+        $client = Mockery::mock(OrisSiClient::class);
+        $client->shouldReceive('isConfigured')->andReturn(true);
+        $client->shouldReceive('clubMembers')->andThrow(new OrisSiException('ORIS is down'));
+        app()->instance(OrisSiClient::class, $client);
+
+        Livewire::test(SiChipOverview::class)
+            ->assertSee([__('si-chip.overview.load_failed'), 'ORIS is down']);
     });
 
     it('logs a rejected editPerson call without personal data', function (): void {
@@ -498,7 +512,7 @@ describe('review fixes', function (): void {
         Livewire::test(App\Filament\Clusters\Other\Resources\UserRaceProfiles\Pages\EditUserRaceProfile::class, ['record' => $profile->getKey()])
             ->fillForm(['phone' => '123456789'])
             ->call('save')
-            ->assertActionNotMounted('sync_si_to_oris');
+            ->assertActionNotMounted('syncSiToOris');
     });
 
     it('keeps the profile page working when the ORIS lookup throws an unexpected error', function (): void {
@@ -563,7 +577,7 @@ describe('sync dialog text', function (): void {
         app()->instance(OrisSiClient::class, $client);
 
         $component = Livewire::test(App\Filament\Clusters\Other\Resources\UserRaceProfiles\Pages\EditUserRaceProfile::class, ['record' => $profile->getKey()])
-            ->mountAction('sync_si_to_oris');
+            ->mountAction('syncSiToOris');
 
         $content = (string) $component->instance()->getMountedAction()->getModalContent();
 
@@ -572,5 +586,34 @@ describe('sync dialog text', function (): void {
             ->toContain('<li>897375 · OB · SI kontaktní</li>')
             ->toContain('<li>555</li>')
             ->and(substr_count($content, '<li>'))->toBe(4);
+    });
+});
+
+describe('profile callouts', function (): void {
+    function profilePage(array $orisChips, int $orisUserId = 77): Testable
+    {
+        $user = actingAsSuperAdmin();
+        $profile = UserRaceProfile::factory()->create(['si' => 111, 'oris_id' => '77', 'user_id' => $user->id, 'gender' => 'H']);
+        $member = new OrisClubMember($orisUserId, 1077, 'XYZ9999', $orisChips, completePerson());
+        app()->instance(OrisSiClient::class, pushableClient([$orisUserId => $member]));
+
+        return Livewire::test(App\Filament\Clusters\Other\Resources\UserRaceProfiles\Pages\EditUserRaceProfile::class, ['record' => $profile->getKey()]);
+    }
+
+    it('warns about different chips and offers the sync right there', function (): void {
+        profilePage([new SiChipData(999)])
+            ->assertSee([__('si-chip.profile.differs_heading'), __('si-chip.profile.sync_action')])
+            ->assertDontSee(__('si-chip.profile.not_linked_heading'));
+    });
+
+    it('says nothing when the chips match', function (): void {
+        profilePage([new SiChipData(111)])
+            ->assertDontSee([__('si-chip.profile.differs_heading'), __('si-chip.profile.not_linked_heading')]);
+    });
+
+    it('says that the registration was not found in ORIS', function (): void {
+        profilePage([new SiChipData(111)], orisUserId: 88)
+            ->assertSee(__('si-chip.profile.not_linked_heading'))
+            ->assertDontSee(__('si-chip.profile.differs_heading'));
     });
 });
