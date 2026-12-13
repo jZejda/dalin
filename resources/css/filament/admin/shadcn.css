@@ -1,0 +1,323 @@
+/*
+ * shadcn/ui look for the Filament admin panel.
+ *
+ * Vrstva přes Filament + compact.css: mění jen vzhled (okraje, stíny, radius, focus ring,
+ * neutrální barvy). Akcentní barva se NEdefinuje tady — všude se používá Filamentí
+ * `--primary-*` (AdminPanelProvider::colors(['primary' => ...])), takže změna akcentu
+ * funguje dál beze změny.
+ *
+ * Vypnutí celé vrstvy: smaž/zakomentuj `@import './shadcn.css'` v theme.css.
+ *
+ * Plain CSS (bez @apply) — nelayerované, takže vyhrává nad @layer pravidly Filamentu.
+ */
+
+:root {
+    --sh-radius: 0.625rem;
+    --sh-radius-md: 0.5rem; /* tlačítka, inputy, dropdown položky */
+    --sh-radius-sm: 0.375rem;
+    --sh-radius-xl: 0.75rem; /* karty, sekce, modaly */
+
+    --sh-background: oklch(1 0 0);
+    --sh-foreground: oklch(0.145 0 0);
+    --sh-muted: oklch(0.97 0 0);
+    --sh-muted-foreground: oklch(0.556 0 0);
+    --sh-accent: oklch(0.97 0 0);
+    --sh-popover: oklch(1 0 0);
+    --sh-border: oklch(0.922 0 0);
+    --sh-input: oklch(0.922 0 0);
+
+    --sh-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --sh-shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+    --sh-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --sh-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+    /* focus ring = akcent panelu, průhledný */
+    --sh-ring: color-mix(in oklab, var(--primary-500) 40%, transparent);
+}
+
+.dark {
+    --sh-background: oklch(0.145 0 0);
+    --sh-foreground: oklch(0.985 0 0);
+    --sh-muted: oklch(0.269 0 0);
+    --sh-muted-foreground: oklch(0.708 0 0);
+    --sh-accent: oklch(0.269 0 0);
+    --sh-popover: oklch(0.205 0 0);
+    --sh-border: oklch(1 0 0 / 10%);
+    --sh-input: oklch(1 0 0 / 15%);
+
+    --sh-shadow-xs: none;
+    --sh-shadow-sm: none;
+    --sh-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4);
+    --sh-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
+}
+
+/* ==========================================================================
+   Inputy, selecty, textarea (Filament kreslí "border" ringem v box-shadow)
+   ========================================================================== */
+.fi-input-wrp {
+    min-height: 2.25rem;
+    border: 1px solid var(--sh-input);
+    border-radius: var(--sh-radius-md);
+    background-color: transparent;
+    box-shadow: var(--sh-shadow-xs);
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
+}
+
+.dark .fi-input-wrp {
+    background-color: oklch(1 0 0 / 4%);
+}
+
+.fi-input-wrp:not(.fi-disabled):focus-within {
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+.fi-input-wrp.fi-invalid {
+    border-color: var(--danger-500);
+}
+
+.fi-input-wrp.fi-invalid:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--danger-500) 30%, transparent);
+}
+
+.fi-input-wrp.fi-disabled {
+    background-color: var(--sh-muted);
+    opacity: 0.6;
+    box-shadow: none;
+}
+
+input.fi-input,
+select.fi-select-input,
+.fi-select-input-btn,
+textarea {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--sh-foreground);
+}
+
+input.fi-input::placeholder,
+textarea::placeholder {
+    color: var(--sh-muted-foreground);
+}
+
+/* Prefix/suffix (ikony, texty) — jemné oddělení, žádný těžký šedý blok */
+.fi-input-wrp-prefix,
+.fi-input-wrp-suffix {
+    color: var(--sh-muted-foreground);
+}
+
+/* ==========================================================================
+   Labely a nápověda formulářových polí
+   ========================================================================== */
+.fi-fo-field-label-content {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--sh-foreground);
+}
+
+.fi-fo-field-wrp-hint,
+.fi-fo-field-wrp-helper-text {
+    color: var(--sh-muted-foreground);
+}
+
+/* ==========================================================================
+   Checkbox, radio, toggle
+   ========================================================================== */
+.fi-checkbox-input {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 4px;
+    box-shadow: var(--sh-shadow-xs);
+}
+
+.fi-checkbox-input:focus-visible,
+.fi-radio-input:focus-visible {
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+.fi-radio-input {
+    width: 1rem;
+    height: 1rem;
+    box-shadow: var(--sh-shadow-xs);
+}
+
+/* ==========================================================================
+   Tlačítka
+   ========================================================================== */
+.fi-btn {
+    border-radius: var(--sh-radius-md);
+    font-weight: 500;
+    box-shadow: var(--sh-shadow-xs);
+    transition:
+        background-color 0.15s,
+        box-shadow 0.15s,
+        color 0.15s;
+}
+
+.fi-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+/* Sekundární (šedá) tlačítka = shadcn "outline" */
+.fi-btn.fi-color-gray {
+    border: 1px solid var(--sh-border);
+    background-color: var(--sh-background);
+    color: var(--sh-foreground);
+}
+
+.fi-btn.fi-color-gray:hover:not(:disabled) {
+    background-color: var(--sh-accent);
+}
+
+.dark .fi-btn.fi-color-gray {
+    border-color: var(--sh-input);
+    background-color: oklch(1 0 0 / 4%);
+}
+
+.dark .fi-btn.fi-color-gray:hover:not(:disabled) {
+    background-color: oklch(1 0 0 / 8%);
+}
+
+/* Odkazová tlačítka a ikonová tlačítka bez stínu = shadcn "ghost" */
+.fi-link,
+.fi-icon-btn {
+    box-shadow: none;
+    border-radius: var(--sh-radius-md);
+}
+
+.fi-icon-btn:hover {
+    background-color: var(--sh-accent);
+}
+
+/* ==========================================================================
+   Dropdown / popover
+   ========================================================================== */
+.fi-dropdown-panel {
+    border: 1px solid var(--sh-border);
+    border-radius: var(--sh-radius-md);
+    background-color: var(--sh-popover);
+    color: var(--sh-foreground);
+    box-shadow: var(--sh-shadow-md);
+}
+
+.fi-dropdown-list {
+    padding: 0.25rem;
+}
+
+.fi-dropdown-list-item {
+    border-radius: var(--sh-radius-sm);
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.fi-dropdown-list-item:hover,
+.fi-dropdown-list-item:focus-visible {
+    background-color: var(--sh-accent);
+}
+
+.fi-dropdown-header {
+    font-weight: 500;
+}
+
+/* Vlastní select (Choices/Select komponenta) používá stejný panel */
+.fi-select-input-ctn,
+.fi-fo-select-dropdown,
+.fi-dropdown-panel.fi-select-input-ctn {
+    border-radius: var(--sh-radius-md);
+}
+
+/* ==========================================================================
+   Karty, sekce, widgety, tabulky
+   ========================================================================== */
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-fieldset,
+.fi-callout {
+    border: 1px solid var(--sh-border);
+    border-radius: var(--sh-radius-xl);
+    background-color: var(--sh-background);
+    box-shadow: var(--sh-shadow-sm);
+}
+
+.fi-section-header-heading,
+.fi-modal-heading {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.fi-section-header-description,
+.fi-modal-description {
+    color: var(--sh-muted-foreground);
+}
+
+.fi-ta-header-cell {
+    background-color: color-mix(in oklab, var(--sh-muted) 50%, transparent);
+    color: var(--sh-muted-foreground);
+    font-weight: 500;
+}
+
+/* ==========================================================================
+   Modaly, notifikace
+   ========================================================================== */
+.fi-modal-window {
+    border: 1px solid var(--sh-border);
+    border-radius: var(--sh-radius-xl);
+    background-color: var(--sh-background);
+    box-shadow: var(--sh-shadow-lg);
+}
+
+.fi-no-notification {
+    border: 1px solid var(--sh-border);
+    border-radius: var(--sh-radius-md);
+    box-shadow: var(--sh-shadow-lg);
+}
+
+/* ==========================================================================
+   Badge, taby
+   ========================================================================== */
+.fi-badge {
+    border-radius: var(--sh-radius-sm);
+    font-weight: 500;
+}
+
+/* Taby = shadcn "segmented" (muted podklad, aktivní položka jako bílá karta) */
+.fi-tabs:not(.fi-contained) {
+    background-color: var(--sh-muted);
+    border-radius: var(--sh-radius-md);
+    box-shadow: none;
+    padding: 0.1875rem;
+}
+
+.fi-tabs-item {
+    border-radius: var(--sh-radius-sm);
+    font-weight: 500;
+}
+
+.fi-tabs-item.fi-active {
+    background-color: var(--sh-background);
+    box-shadow: var(--sh-shadow-xs);
+}
+
+.dark .fi-tabs-item.fi-active {
+    background-color: oklch(1 0 0 / 10%);
+}
+
+/* ==========================================================================
+   Sidebar — neutrální, bez těžkého šedého pozadí
+   ========================================================================== */
+.fi-sidebar {
+    background-color: var(--sh-background);
+    border-color: var(--sh-border);
+}
+
+.dark .fi-sidebar {
+    background-color: var(--sh-background);
+}
+
+.fi-sidebar-item-btn {
+    border-radius: var(--sh-radius-md);
+}

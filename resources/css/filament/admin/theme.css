@@ -1,6 +1,8 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 @import '../../app.css';
 @import './compact.css';
+/* shadcn/ui vzhled — musí být až po compact.css; vypnutí = smazat tento řádek */
+@import './shadcn.css';
 
 @source '../../../../app/Filament';
 @source '../../../../resources/views/filament';
