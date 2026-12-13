@@ -402,6 +402,18 @@ input[type='radio'].fi-radio-input:disabled {
     padding-inline: 0.375rem;
 }
 
+/* Optical centring: Poppins has more empty space below the baseline than above the x-height, so a
+   geometrically centred label looks too high. Shift it down 1px (3px top / 1px bottom) and drop
+   Filament's baseline pinning, which would otherwise undo the shift. */
+.fi-badge:not(.fi-size-xs) {
+    padding-block-start: 0.1875rem;
+    padding-block-end: 0.0625rem;
+}
+
+.fi-badge .fi-badge-label-ctn {
+    align-self: center;
+}
+
 .fi-badge:not(.fi-color) {
     background-color: var(--color-gray-100);
     color: var(--color-gray-900);
