@@ -90,3 +90,25 @@ first. A `FileUpload` field with no `statePath` is a plain client-writable Livew
 value must be validated against the expected directory and checked to actually exist on disk before
 being trusted, exactly as that method does; Filament's own `BaseFileUpload::saveUploadedFiles()`
 docblock documents the same risk.
+
+## shadcn/ui look of the admin panel
+
+`resources/css/filament/admin/shadcn.css` (imported last in `theme.css`, after `compact.css`)
+restyles Filament's controls to match shadcn/ui (new-york): inputs, selects, textarea, checkbox,
+radio, toggle, buttons, badges, modals, cards/sections, tables, tabs, toasts, breadcrumbs, sidebar
+and the rich-editor toolbar.
+
+- It is plain unlayered CSS on Filament's `fi-*` classes, so it beats Filament's layered rules. Where
+  `compact.css` targets a long selector chain (modals), the rule must match its specificity — hence
+  `.fi-modal.fi-modal.fi-modal > …`. Do not use `!important`
+- Tokens (`--sh-*`) are at the top of the file; light/dark switch on `:root.dark`
+- The accent is the panel's primary colour (`--color-primary-*`, Amber). Amber is light, so anything
+  drawn on top of it (check mark, radio dot, primary button text) uses `--sh-on-primary` (near-black)
+- Control height is 2.25rem; focus is a 3px ring at 50 % accent; invalid is a red ring
+- Tailwind 4 moves the toggle thumb with the `translate` property, not `transform` — override
+  `translate`, otherwise the thumb is shifted twice
+- Not restyled (still Filament defaults):
+  vertical tabs
+- The database-notifications slide-over (sidebar bell) is a modal too, but its list runs flush to the
+  window edges; `shadcn.css` zeroes the content padding for `.fi-no-database` — keep that override if
+  you touch the generic modal padding

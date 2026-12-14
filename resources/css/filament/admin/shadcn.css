@@ -1,0 +1,1110 @@
+/*
+ * shadcn/ui look for Filament form controls (new-york style, Tailwind v4 tokens).
+ *
+ * Plain unlayered CSS on Filament's structural classes, imported after compact.css so it wins
+ * over both Filament's layered rules and the compact overrides. The accent comes from the
+ * panel's primary colour (Amber, see AdminPanelProvider) via --color-primary-*, so changing
+ * ->colors(['primary' => ...]) re-themes every control. Because Amber is a light colour, the
+ * foreground drawn on top of it (check mark, radio dot) is near-black, as in shadcn's
+ * "primary-foreground" token.
+ *
+ * Sizes follow shadcn: control height 2.25rem (h-9), radius 0.375rem (rounded-md),
+ * 1px border, shadow-xs, 3px focus ring at 50 % accent.
+ */
+
+:root {
+    --sh-border: oklch(0.922 0.004 286);   /* zinc-200 */
+    --sh-input-bg: transparent;
+    --sh-input-bg-disabled: oklch(0.967 0.003 265);
+    --sh-switch-off: oklch(0.922 0.004 286);
+    --sh-shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --sh-ring: color-mix(in oklab, var(--color-primary-500) 50%, transparent);
+    --sh-ring-border: var(--color-primary-500);
+    --sh-ring-invalid: color-mix(in oklab, var(--color-danger-500) 25%, transparent);
+    --sh-on-primary: oklch(0.21 0.006 286); /* near-black text on Amber */
+}
+
+:root.dark {
+    --sh-border: rgb(255 255 255 / 0.15);
+    --sh-input-bg: rgb(255 255 255 / 0.04);
+    --sh-input-bg-disabled: rgb(255 255 255 / 0.02);
+    --sh-switch-off: rgb(255 255 255 / 0.18);
+    --sh-shadow-xs: none;
+    --sh-ring-invalid: color-mix(in oklab, var(--color-danger-500) 40%, transparent);
+}
+
+/* ==========================================================================
+   Text input / select / textarea wrapper
+   ========================================================================== */
+.fi-input-wrp {
+    min-height: 2.25rem;
+    align-items: center;
+    border: 1px solid var(--sh-border);
+    border-radius: 0.375rem;
+    background-color: var(--sh-input-bg);
+    box-shadow: var(--sh-shadow-xs);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.fi-input-wrp:not(.fi-disabled):not(:has(.fi-input-wrp-actions :focus)):focus-within {
+    border-color: var(--sh-ring-border);
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+.fi-input-wrp.fi-invalid {
+    border-color: var(--color-danger-500);
+}
+
+.fi-input-wrp.fi-invalid:not(.fi-disabled):not(:has(.fi-input-wrp-actions :focus)):focus-within {
+    border-color: var(--color-danger-500);
+    box-shadow: 0 0 0 3px var(--sh-ring-invalid);
+}
+
+.fi-input-wrp.fi-disabled {
+    background-color: var(--sh-input-bg-disabled);
+    box-shadow: none;
+    opacity: 0.7;
+}
+
+/* Inner controls: single 20px line, so wrapper height = 2.25rem. */
+input.fi-input,
+select.fi-select-input,
+.fi-fo-date-time-picker-display-text-input {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    padding-block: 0.375rem;
+    padding-inline: 0.75rem;
+}
+
+input.fi-input.fi-input-has-inline-prefix {
+    padding-inline-start: 0;
+}
+
+input.fi-input.fi-input-has-inline-suffix {
+    padding-inline-end: 0;
+}
+
+select.fi-select-input {
+    padding-inline-end: 2rem;
+}
+
+textarea.fi-input,
+.fi-input-wrp textarea {
+    min-height: 4rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    padding-block: 0.5rem;
+    padding-inline: 0.75rem;
+}
+
+.fi-input-wrp:has(textarea) {
+    align-items: stretch;
+}
+
+/* Prefix / suffix text in the wrapper (e.g. "Kč", "https://") */
+.fi-input-wrp .fi-input-wrp-prefix:not(.fi-inline),
+.fi-input-wrp .fi-input-wrp-suffix:not(.fi-inline) {
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-gray-500);
+}
+
+/* ==========================================================================
+   Searchable / multiple select button
+   ========================================================================== */
+.fi-select-input div[x-ref='select'] {
+    min-height: 2.25rem;
+}
+
+.fi-select-input .fi-select-input-btn {
+    min-height: 2.25rem;
+    padding-block: 0.375rem;
+    padding-inline-start: 0.75rem;
+    padding-inline-end: 2rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    border-radius: 0.375rem;
+}
+
+.fi-select-input .fi-select-input-ctn-multiple .fi-select-input-value-ctn {
+    min-height: 2.25rem;
+    padding-block: 0.375rem;
+    padding-inline-start: 0.75rem;
+    padding-inline-end: 2rem;
+}
+
+/* ==========================================================================
+   Dropdown / select option panels  (shadcn "popover")
+   ========================================================================== */
+.fi-dropdown-panel {
+    border: 1px solid var(--sh-border);
+    border-radius: 0.375rem;
+    box-shadow:
+        0 4px 6px -1px rgb(0 0 0 / 0.1),
+        0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.fi-dropdown-list {
+    padding: 0.25rem;
+}
+
+.fi-dropdown-list-item {
+    border-radius: 0.25rem;
+}
+
+/* ==========================================================================
+   Checkbox + radio
+   ========================================================================== */
+input[type='checkbox'].fi-checkbox-input,
+input[type='radio'].fi-radio-input {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    border: 1px solid var(--sh-border);
+    background-color: var(--sh-input-bg);
+    box-shadow: var(--sh-shadow-xs);
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s,
+        background-color 0.15s;
+}
+
+input[type='checkbox'].fi-checkbox-input {
+    border-radius: 4px;
+}
+
+input[type='checkbox'].fi-checkbox-input:checked,
+input[type='checkbox'].fi-checkbox-input:indeterminate,
+input[type='radio'].fi-radio-input:checked {
+    border-color: var(--color-primary-500);
+    background-color: var(--color-primary-500);
+}
+
+/* Same glyphs as Filament, drawn in near-black so they read on Amber. */
+input[type='checkbox'].fi-checkbox-input:checked {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' fill='%2318181b' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3E%3C/svg%3E");
+}
+
+input[type='checkbox'].fi-checkbox-input:indeterminate {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' fill='%2318181b' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.75a1.25 1.25 0 0 0 0 2.5h7a1.25 1.25 0 0 0 0-2.5h-7z'/%3E%3C/svg%3E");
+}
+
+input[type='radio'].fi-radio-input:checked {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' fill='%2318181b' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='8' cy='8' r='3'/%3E%3C/svg%3E");
+}
+
+input[type='checkbox'].fi-checkbox-input:focus-visible,
+input[type='radio'].fi-radio-input:focus-visible,
+input[type='checkbox'].fi-checkbox-input:focus,
+input[type='radio'].fi-radio-input:focus {
+    border-color: var(--sh-ring-border);
+    box-shadow: 0 0 0 3px var(--sh-ring);
+    outline: none;
+}
+
+input[type='checkbox'].fi-checkbox-input.fi-invalid,
+input[type='radio'].fi-radio-input.fi-invalid {
+    border-color: var(--color-danger-500);
+}
+
+input[type='checkbox'].fi-checkbox-input.fi-invalid:checked,
+input[type='radio'].fi-radio-input.fi-invalid:checked {
+    background-color: var(--color-danger-500);
+}
+
+input[type='checkbox'].fi-checkbox-input:disabled,
+input[type='radio'].fi-radio-input:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* ==========================================================================
+   Toggle / switch  (shadcn Switch: 36x20 track, 16px thumb)
+   ========================================================================== */
+.fi-toggle {
+    width: 2.25rem;
+    height: 1.25rem;
+    border-width: 2px;
+    box-shadow: var(--sh-shadow-xs);
+}
+
+.fi-toggle.fi-toggle-off:not(.fi-color),
+.fi-toggle.fi-toggle-off {
+    background-color: var(--sh-switch-off);
+}
+
+.fi-toggle:focus-visible {
+    box-shadow: 0 0 0 3px var(--sh-ring);
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+}
+
+.fi-toggle > :first-child {
+    width: 1rem;
+    height: 1rem;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.1);
+}
+
+/* Tailwind 4 moves the thumb with the `translate` property, not `transform`. */
+.fi-toggle.fi-toggle-on > :first-child {
+    translate: 1rem 0;
+}
+
+.fi-toggle.fi-toggle-off > :first-child {
+    translate: 0 0;
+}
+
+/* Same shade as checked checkbox/radio (Filament default is 600). */
+.fi-toggle.fi-toggle-on.fi-color-primary {
+    background-color: var(--color-primary-500);
+}
+
+.fi-toggle.fi-toggle-on.fi-color-primary .fi-icon {
+    color: var(--sh-on-primary);
+}
+
+/* The on-state thumb sits on Amber -> keep it white, track keeps its colour. */
+:root.dark .fi-toggle > :first-child {
+    background-color: oklch(0.985 0 0);
+}
+
+/* ==========================================================================
+   Buttons  (shadcn Button: default / outline / ghost-ish icon buttons)
+   Sizes: xs h-7, sm h-8, md h-9, lg h-10, xl h-11 -- all text-sm font-medium.
+   Primary = Amber with near-black text; other colours (danger, success, ...)
+   keep Filament's own fill and only inherit the shape.
+   ========================================================================== */
+.fi-btn {
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    padding-inline: 1rem;
+    padding-block: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    transition:
+        background-color 0.15s,
+        color 0.15s,
+        box-shadow 0.15s;
+}
+
+.fi-btn.fi-size-xs {
+    gap: 0.375rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.fi-btn.fi-size-sm {
+    gap: 0.375rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.375rem;
+}
+
+.fi-btn.fi-size-lg {
+    padding-inline: 1.5rem;
+    padding-block: 0.625rem;
+}
+
+.fi-btn.fi-size-xl {
+    padding-inline: 2rem;
+    padding-block: 0.75rem;
+}
+
+/* Neutral / outline: 1px border drawn as a ring so layout does not shift. */
+.fi-btn:not(.fi-color),
+.fi-btn.fi-outlined {
+    box-shadow:
+        0 0 0 1px var(--sh-border),
+        var(--sh-shadow-xs);
+}
+
+.fi-btn:not(.fi-color):not(.fi-disabled):not([disabled]):hover,
+.fi-btn.fi-outlined:not(.fi-color):not(.fi-disabled):not([disabled]):hover {
+    background-color: var(--color-gray-100);
+}
+
+:root.dark .fi-btn:not(.fi-color):not(.fi-disabled):not([disabled]):hover,
+:root.dark .fi-btn.fi-outlined:not(.fi-color):not(.fi-disabled):not([disabled]):hover {
+    background-color: rgb(255 255 255 / 0.08);
+}
+
+/* Primary: Amber fill, dark text, shadcn hover (90 % opacity). */
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]) {
+    background-color: var(--color-primary-500);
+    color: var(--sh-on-primary);
+    box-shadow: var(--sh-shadow-xs);
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]):not(.fi-disabled):not([disabled]):hover {
+    background-color: color-mix(in oklab, var(--color-primary-500) 88%, black);
+    color: var(--sh-on-primary);
+}
+
+.fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]) > .fi-icon {
+    color: var(--sh-on-primary);
+}
+
+/* Other filled colours: same shape + shadow, Filament keeps the fill. */
+.fi-btn.fi-color:not(.fi-color-primary):not(.fi-outlined):not(label):not([aria-pressed]) {
+    box-shadow: var(--sh-shadow-xs);
+}
+
+/* Focus ring (3px, accent at 50 %) replaces Filament's 2px ring. */
+.fi-btn:not(.fi-disabled):not([disabled]):focus-visible {
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+.fi-btn.fi-color-danger:not(.fi-disabled):not([disabled]):focus-visible {
+    box-shadow: 0 0 0 3px var(--sh-ring-invalid);
+}
+
+.fi-btn:not(.fi-color):not(.fi-disabled):not([disabled]):focus-visible,
+.fi-btn.fi-outlined:not(.fi-disabled):not([disabled]):focus-visible {
+    box-shadow:
+        0 0 0 1px var(--sh-ring-border),
+        0 0 0 4px var(--sh-ring);
+}
+
+.fi-btn.fi-disabled,
+.fi-btn[disabled] {
+    opacity: 0.5;
+}
+
+/* Icon buttons (table actions, modal close, input actions) */
+.fi-icon-btn {
+    border-radius: 0.375rem;
+}
+
+.fi-icon-btn:not(.fi-disabled):not([disabled]):focus-visible {
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+/* ==========================================================================
+   Badges  (shadcn Badge: rounded-md, px-2 py-0.5, text-xs font-semibold)
+   Neutral badge = "secondary" variant; coloured badges keep Filament's soft
+   tint + hairline ring, only shape and weight change.
+   ========================================================================== */
+.fi-badge {
+    gap: 0.25rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: normal;
+}
+
+.fi-badge.fi-size-sm {
+    padding-inline: 0.375rem;
+}
+
+/* Optical centring: Poppins has more empty space below the baseline than above the x-height, so a
+   geometrically centred label looks too high. Shift it down 1px (3px top / 1px bottom) and drop
+   Filament's baseline pinning, which would otherwise undo the shift. */
+.fi-badge:not(.fi-size-xs) {
+    padding-block-start: 0.1875rem;
+    padding-block-end: 0.0625rem;
+}
+
+.fi-badge .fi-badge-label-ctn {
+    align-self: center;
+}
+
+.fi-badge:not(.fi-color) {
+    background-color: var(--color-gray-100);
+    color: var(--color-gray-900);
+    --tw-ring-shadow: 0 0 #0000;
+    box-shadow: none;
+}
+
+:root.dark .fi-badge:not(.fi-color) {
+    background-color: rgb(255 255 255 / 0.1);
+    color: var(--color-gray-50);
+}
+
+/* ==========================================================================
+   Modals  (shadcn Dialog: border, shadow-lg, p-6, gap-4, black/50 overlay)
+   Selectors are over-specified on purpose: compact.css targets the same
+   long chains and only a later rule of equal weight beats it.
+   ========================================================================== */
+.fi-modal > .fi-modal-close-overlay {
+    background-color: rgb(0 0 0 / 0.5);
+}
+
+.fi-modal.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window {
+    border: 1px solid var(--sh-border);
+    border-radius: 0.5rem;
+    box-shadow:
+        0 10px 15px -3px rgb(0 0 0 / 0.1),
+        0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.fi-modal.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-header {
+    padding-inline: 1.5rem;
+    padding-top: 1.5rem;
+}
+
+.fi-modal.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-heading {
+    font-size: 1.125rem;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+.fi-modal.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-description {
+    margin-top: 0.375rem;
+}
+
+.fi-modal.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-content {
+    gap: 1rem;
+    padding-block: 1rem;
+    padding-inline: 1.5rem;
+}
+
+.fi-modal.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-footer {
+    padding-inline: 1.5rem;
+    padding-bottom: 1.5rem;
+}
+
+.fi-modal.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-footer-actions {
+    gap: 0.5rem;
+}
+
+.fi-modal.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-close-btn {
+    border-radius: 0.25rem;
+    opacity: 0.7;
+}
+
+.fi-modal.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-close-btn:hover {
+    opacity: 1;
+}
+
+/* ==========================================================================
+   Cards  (shadcn Card: rounded-xl, 1px border, shadow-sm)
+   Sections, table containers, aside sections, stats widgets and tab bars.
+   Selectors mirror compact.css (same specificity, later wins).
+   ========================================================================== */
+.fi-section:not(.fi-section-not-contained):not(.fi-aside),
+.fi-section:not(.fi-section-not-contained).fi-aside > .fi-section-content-ctn,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-tabs.fi-contained {
+    border: 1px solid var(--sh-border);
+    border-radius: 0.75rem;
+    box-shadow:
+        0 1px 3px 0 rgb(0 0 0 / 0.06),
+        0 1px 2px -1px rgb(0 0 0 / 0.06);
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+:root.dark .fi-section:not(.fi-section-not-contained):not(.fi-aside),
+:root.dark .fi-section:not(.fi-section-not-contained).fi-aside > .fi-section-content-ctn,
+:root.dark .fi-ta-ctn,
+:root.dark .fi-wi-stats-overview-stat,
+:root.dark .fi-tabs.fi-contained {
+    box-shadow: none;
+}
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside).fi-compact,
+.fi-section:not(.fi-section-not-contained).fi-aside.fi-compact > .fi-section-content-ctn {
+    border-radius: 0.5rem;
+}
+
+/* Hairlines inside cards follow the same border token. */
+.fi-section.fi-section-has-header:not(.fi-collapsed) > .fi-section-content-ctn,
+.fi-section:not(.fi-section-not-contained) > .fi-section-content-ctn > .fi-section-footer,
+.fi-ta-ctn .fi-ta-header,
+.fi-ta-ctn .fi-ta-header-toolbar {
+    border-color: var(--sh-border);
+}
+
+.fi-section:not(.fi-section-not-contained):not(.fi-aside) > .fi-section-header .fi-section-header-heading {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+/* ==========================================================================
+   Tables  (shadcn Table: muted medium header, hairline rows, hover/selected muted)
+   ========================================================================== */
+.fi-ta-table {
+    border-color: var(--sh-border);
+}
+
+.fi-ta-table > :not([hidden]) ~ :not([hidden]),
+.fi-ta-table > tbody > tr,
+.fi-ta-table > thead > tr {
+    border-color: var(--sh-border);
+}
+
+.fi-ta-table > thead > tr {
+    background-color: transparent;
+}
+
+.fi-ta-header-cell,
+.fi-ta-header-cell .fi-ta-header-cell-sort-btn {
+    font-weight: 500;
+    color: var(--color-gray-500);
+}
+
+:root.dark .fi-ta-header-cell,
+:root.dark .fi-ta-header-cell .fi-ta-header-cell-sort-btn {
+    color: var(--color-gray-400);
+}
+
+/* Active sort column reads as foreground. */
+.fi-ta-header-cell.fi-ta-header-cell-sorted,
+.fi-ta-header-cell.fi-ta-header-cell-sorted .fi-ta-header-cell-sort-btn {
+    color: var(--color-gray-950);
+}
+
+:root.dark .fi-ta-header-cell.fi-ta-header-cell-sorted,
+:root.dark .fi-ta-header-cell.fi-ta-header-cell-sorted .fi-ta-header-cell-sort-btn {
+    color: #fff;
+}
+
+.fi-ta-row.fi-clickable:hover,
+.fi-ta-row:hover {
+    background-color: color-mix(in oklab, var(--color-gray-100) 60%, transparent);
+}
+
+:root.dark .fi-ta-row.fi-clickable:hover,
+:root.dark .fi-ta-row:hover {
+    background-color: rgb(255 255 255 / 0.04);
+}
+
+.fi-ta-row.fi-selected:not(.fi-striped) {
+    background-color: var(--color-gray-100);
+}
+
+:root.dark .fi-ta-row.fi-selected:not(.fi-striped) {
+    background-color: rgb(255 255 255 / 0.08);
+}
+
+/* Selection marker uses the accent, matching checkboxes and toggles. */
+.fi-ta-row.fi-selected > *:first-child {
+    --tw-inset-shadow: inset 2px 0 0 0 var(--color-primary-500);
+}
+
+/* Group headers and summary rows: a flat muted band. */
+.fi-ta-row.fi-ta-group-header-row > td {
+    background-color: color-mix(in oklab, var(--color-gray-100) 60%, transparent);
+}
+
+:root.dark .fi-ta-row.fi-ta-group-header-row > td {
+    background-color: rgb(255 255 255 / 0.04);
+}
+
+/* ==========================================================================
+   Tabs  (shadcn Tabs: muted pill list, active trigger = raised white chip)
+   Standalone tab bars (resource page switchers) become the pill list;
+   tabs inside a card (.fi-contained) keep a bottom hairline and use a flat
+   muted chip for the active item.
+   ========================================================================== */
+.fi-tabs:not(.fi-contained) {
+    padding: 3px;
+    border: 0;
+    border-radius: 0.5rem;
+    background-color: var(--color-gray-100);
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+:root.dark .fi-tabs:not(.fi-contained) {
+    background-color: rgb(255 255 255 / 0.08);
+}
+
+.fi-tabs.fi-contained {
+    border-color: var(--sh-border);
+}
+
+.fi-tabs-item {
+    border-radius: 0.375rem;
+    padding-inline: 0.75rem;
+    padding-block: 0.25rem;
+    border: 1px solid transparent;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+}
+
+.fi-tabs-item:hover,
+.fi-tabs-item:focus-visible {
+    background-color: transparent;
+}
+
+.fi-tabs-item:focus-visible {
+    border-color: var(--sh-ring-border);
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+.fi-tabs-item.fi-active .fi-tabs-item-label {
+    color: var(--color-gray-950);
+}
+
+:root.dark .fi-tabs-item.fi-active .fi-tabs-item-label {
+    color: #fff;
+}
+
+.fi-tabs-item.fi-active > .fi-icon {
+    color: var(--color-primary-600);
+}
+
+:root.dark .fi-tabs-item.fi-active > .fi-icon {
+    color: var(--color-primary-400);
+}
+
+.fi-tabs:not(.fi-contained) .fi-tabs-item.fi-active {
+    background-color: #fff;
+    box-shadow: var(--sh-shadow-xs);
+}
+
+:root.dark .fi-tabs:not(.fi-contained) .fi-tabs-item.fi-active {
+    background-color: rgb(255 255 255 / 0.1);
+    border-color: var(--sh-border);
+    box-shadow: none;
+}
+
+.fi-tabs.fi-contained .fi-tabs-item.fi-active {
+    background-color: var(--color-gray-100);
+}
+
+:root.dark .fi-tabs.fi-contained .fi-tabs-item.fi-active {
+    background-color: rgb(255 255 255 / 0.08);
+}
+
+.fi-tabs-item:not(.fi-active):hover .fi-tabs-item-label {
+    color: var(--color-gray-950);
+}
+
+:root.dark .fi-tabs-item:not(.fi-active):hover .fi-tabs-item-label {
+    color: #fff;
+}
+
+/* ==========================================================================
+   Notifications / toasts  (shadcn Sonner: border, rounded-lg, shadow-lg)
+   Colour variants keep Filament's tint; the hairline takes the status colour.
+   ========================================================================== */
+.fi-no-notification:not(.fi-inline) {
+    border: 1px solid var(--sh-border);
+    border-radius: 0.5rem;
+    box-shadow:
+        0 10px 15px -3px rgb(0 0 0 / 0.1),
+        0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.fi-no-notification.fi-color:not(.fi-inline) {
+    border-color: color-mix(in oklab, var(--color-600) 30%, transparent);
+}
+
+:root.dark .fi-no-notification.fi-color:not(.fi-inline) {
+    border-color: color-mix(in oklab, var(--color-400) 35%, transparent);
+}
+
+.fi-no-notification .fi-no-notification-title {
+    font-weight: 500;
+    line-height: 1.25rem;
+}
+
+/* ==========================================================================
+   Breadcrumbs  (shadcn Breadcrumb: text-sm, muted links, foreground current page)
+   ========================================================================== */
+.fi-breadcrumbs ol li {
+    font-weight: 400;
+}
+
+.fi-breadcrumbs ol li:last-child {
+    color: var(--color-gray-950);
+}
+
+:root.dark .fi-breadcrumbs ol li:last-child {
+    color: #fff;
+}
+
+.fi-breadcrumbs ol li a:hover {
+    color: var(--color-gray-950);
+}
+
+:root.dark .fi-breadcrumbs ol li a:hover {
+    color: #fff;
+}
+
+/* ==========================================================================
+   Sidebar  (shadcn Sidebar: h-8 menu buttons, muted xs group labels,
+   active item = accent chip with foreground text and Amber icon)
+   ========================================================================== */
+.fi-sidebar-item-btn,
+.fi-sidebar-database-notifications-btn,
+.fi-sidebar-group-dropdown-trigger-btn {
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+}
+
+.fi-sidebar-item-label,
+.fi-sidebar-database-notifications-btn > .fi-sidebar-database-notifications-btn-label {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 400;
+    color: var(--color-gray-700);
+}
+
+:root.dark .fi-sidebar-item-label,
+:root.dark .fi-sidebar-database-notifications-btn > .fi-sidebar-database-notifications-btn-label {
+    color: var(--color-gray-200);
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url:not(.fi-active) > .fi-sidebar-item-btn:hover,
+.fi-sidebar-database-notifications-btn:hover {
+    background-color: var(--color-gray-100);
+}
+
+:root.dark .fi-sidebar-item.fi-sidebar-item-has-url:not(.fi-active) > .fi-sidebar-item-btn:hover,
+:root.dark .fi-sidebar-database-notifications-btn:hover {
+    background-color: rgb(255 255 255 / 0.06);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--color-gray-100);
+}
+
+:root.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: rgb(255 255 255 / 0.08);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    font-weight: 500;
+    color: var(--color-gray-950);
+}
+
+:root.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: #fff;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: var(--color-primary-600);
+}
+
+:root.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon {
+    color: var(--color-primary-400);
+}
+
+.fi-sidebar-item-btn:focus-visible,
+.fi-sidebar-database-notifications-btn:focus-visible {
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+.fi-sidebar-group-btn {
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+}
+
+.fi-sidebar-group-label {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    color: var(--color-gray-500);
+}
+
+:root.dark .fi-sidebar-group-label {
+    color: var(--color-gray-400);
+}
+
+/* ==========================================================================
+   Rich editor toolbar  (shadcn Toggle: h-8, rounded-md, accent when on)
+   ========================================================================== */
+.fi-fo-rich-editor .fi-fo-rich-editor-toolbar {
+    border-color: var(--sh-border);
+}
+
+.fi-fo-rich-editor .fi-fo-rich-editor-tool,
+.fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-trigger,
+.fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-option {
+    border-radius: 0.375rem;
+    font-weight: 500;
+}
+
+.fi-fo-rich-editor .fi-fo-rich-editor-tool:hover,
+.fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-trigger:hover,
+.fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-option:hover {
+    background-color: var(--color-gray-100);
+}
+
+:root.dark .fi-fo-rich-editor .fi-fo-rich-editor-tool:hover,
+:root.dark .fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-trigger:hover,
+:root.dark .fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-option:hover {
+    background-color: rgb(255 255 255 / 0.08);
+}
+
+.fi-fo-rich-editor .fi-fo-rich-editor-tool.fi-active,
+.fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-trigger.fi-active,
+.fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-option.fi-active {
+    background-color: var(--color-gray-100);
+    color: var(--color-gray-950);
+}
+
+:root.dark .fi-fo-rich-editor .fi-fo-rich-editor-tool.fi-active,
+:root.dark .fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-trigger.fi-active,
+:root.dark .fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-option.fi-active {
+    background-color: rgb(255 255 255 / 0.12);
+    color: #fff;
+}
+
+.fi-fo-rich-editor .fi-fo-rich-editor-tool:focus-visible,
+.fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-trigger:focus-visible,
+.fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-option:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+.fi-fo-rich-editor .fi-fo-rich-editor-dropdown-tool-panel,
+.fi-fo-rich-editor .fi-fo-rich-editor-floating-toolbar {
+    border-color: var(--sh-border);
+    border-radius: 0.375rem;
+    box-shadow:
+        0 4px 6px -1px rgb(0 0 0 / 0.1),
+        0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+/* ==========================================================================
+   Date / time picker panel  (shadcn Calendar in a Popover)
+   Day cells are 2rem squares; selected = Amber with dark text, today = muted chip.
+   ========================================================================== */
+.fi-fo-date-time-picker .fi-fo-date-time-picker-panel {
+    border: 1px solid var(--sh-border);
+    border-radius: 0.375rem;
+    box-shadow:
+        0 4px 6px -1px rgb(0 0 0 / 0.1),
+        0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-month-select,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-year-input {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-header-day {
+    font-weight: 400;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day {
+    height: 2rem;
+    line-height: 2rem;
+    border-radius: 0.375rem;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day:not(.fi-disabled):is(:hover, :focus-visible) {
+    background-color: var(--color-gray-100);
+}
+
+:root.dark .fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day:not(.fi-disabled):is(:hover, :focus-visible) {
+    background-color: rgb(255 255 255 / 0.08);
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day.fi-fo-date-time-picker-calendar-day-today:not(.fi-selected):not(.fi-disabled) {
+    background-color: var(--color-gray-100);
+    color: var(--color-gray-950);
+}
+
+:root.dark .fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day.fi-fo-date-time-picker-calendar-day-today:not(.fi-selected):not(.fi-disabled) {
+    background-color: rgb(255 255 255 / 0.1);
+    color: #fff;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day.fi-selected,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day.fi-selected:hover {
+    background-color: var(--color-primary-500);
+    color: var(--sh-on-primary);
+    font-weight: 500;
+}
+
+.fi-fo-date-time-picker .fi-fo-date-time-picker-calendar-day:focus-visible,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-month-select:focus-visible,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-year-input:focus-visible,
+.fi-fo-date-time-picker .fi-fo-date-time-picker-time-inputs input:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+/* ==========================================================================
+   FilePond  (shadcn dropzone: dashed 1px border, rounded-md, muted on hover)
+   The circular avatar variant keeps its own shape and fill (see theme.css).
+   ========================================================================== */
+.fi-fo-file-upload .filepond--root:not([data-style-panel-layout='compact circle']) {
+    border: 1px dashed var(--sh-border);
+    border-radius: 0.375rem;
+    background-color: var(--sh-input-bg);
+    box-shadow: none;
+    transition:
+        border-color 0.15s,
+        background-color 0.15s;
+}
+
+.fi-fo-file-upload .filepond--root:not([data-style-panel-layout='compact circle']):not([data-disabled='disabled']):hover {
+    background-color: color-mix(in oklab, var(--color-gray-100) 60%, transparent);
+}
+
+:root.dark .fi-fo-file-upload .filepond--root:not([data-style-panel-layout='compact circle']):not([data-disabled='disabled']):hover {
+    background-color: rgb(255 255 255 / 0.06);
+}
+
+.fi-fo-file-upload .filepond--root:not([data-style-panel-layout='compact circle']):focus-within {
+    border-style: solid;
+    border-color: var(--sh-ring-border);
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+.fi-fo-file-upload .filepond--root[data-disabled='disabled'] {
+    opacity: 0.7;
+}
+
+/* "Browse" link inside the drop label: foreground text, underlined, like a shadcn link. */
+.fi-fo-file-upload .filepond--label-action {
+    color: var(--color-gray-950);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--color-primary-500);
+}
+
+:root.dark .fi-fo-file-upload .filepond--label-action {
+    color: #fff;
+}
+
+.fi-fo-file-upload .filepond--label-action:hover {
+    text-decoration-color: currentColor;
+}
+
+/* ==========================================================================
+   Database notifications panel (slide-over from the sidebar bell)
+   The generic modal padding above must not apply here: the list runs flush
+   to the window edges, only the header keeps its 1.5rem gutter.
+   ========================================================================== */
+.fi-no-database.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-content {
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.fi-no-database.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window:not(.fi-modal-window-has-footer) .fi-modal-content {
+    margin-bottom: 0;
+}
+
+.fi-no-database .fi-no-notifications {
+    border-top: 1px solid var(--sh-border);
+    border-color: var(--sh-border);
+    --tw-divide-color: var(--sh-border);
+}
+
+.fi-no-database .fi-no-notifications > * {
+    border-color: var(--sh-border);
+}
+
+.fi-no-database .fi-no-notification-unread-ctn::before {
+    background-color: var(--color-primary-500);
+}
+
+/* ==========================================================================
+   Tooltips  (shadcn Tooltip: inverted colours, text-xs, rounded-md, px-3 py-1.5)
+   Filament renders tippy.js; the box and arrow share --tooltip-bg.
+   ========================================================================== */
+.tippy-box,
+.tippy-box[data-theme~='light'] {
+    --tooltip-bg: var(--color-gray-900);
+    background-color: var(--tooltip-bg);
+    color: var(--color-gray-50);
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 400;
+    box-shadow: none;
+}
+
+:root.dark .tippy-box,
+:root.dark .tippy-box[data-theme~='light'] {
+    --tooltip-bg: var(--color-gray-50);
+    color: var(--color-gray-900);
+}
+
+.tippy-box > .tippy-content {
+    padding: 0.375rem 0.75rem;
+}
+
+/* ==========================================================================
+   Toggle buttons + button groups  (shadcn Toggle / ToggleGroup, outline)
+   Filament renders them as `.fi-btn[aria-pressed]` (loose) or inside a
+   `.fi-btn-group` (joined). Off = outline button, on = Amber with dark text.
+   ========================================================================== */
+.fi-btn[aria-pressed]:not([aria-pressed='true']):not(.fi-disabled):not([disabled]),
+.fi-btn[aria-pressed]:not([aria-pressed='true']) {
+    background-color: var(--sh-input-bg);
+    color: var(--color-gray-950);
+    box-shadow:
+        0 0 0 1px var(--sh-border),
+        var(--sh-shadow-xs);
+}
+
+:root.dark .fi-btn[aria-pressed]:not([aria-pressed='true']) {
+    color: #fff;
+}
+
+.fi-btn[aria-pressed]:not([aria-pressed='true']):not(.fi-disabled):not([disabled]):hover {
+    background-color: var(--color-gray-100);
+}
+
+:root.dark .fi-btn[aria-pressed]:not([aria-pressed='true']):not(.fi-disabled):not([disabled]):hover {
+    background-color: rgb(255 255 255 / 0.08);
+}
+
+.fi-btn.fi-color-primary[aria-pressed='true'] {
+    background-color: var(--color-primary-500);
+    color: var(--sh-on-primary);
+    box-shadow: var(--sh-shadow-xs);
+}
+
+.fi-btn.fi-color-primary[aria-pressed='true']:not(.fi-disabled):not([disabled]):hover {
+    background-color: color-mix(in oklab, var(--color-primary-500) 88%, black);
+    color: var(--sh-on-primary);
+}
+
+.fi-btn.fi-color-primary[aria-pressed='true'] > .fi-icon {
+    color: var(--sh-on-primary);
+}
+
+.fi-btn[aria-pressed]:not(.fi-disabled):not([disabled]):focus-visible {
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}
+
+/* Joined group: one outer border, hairline separators, shared radius. */
+.fi-btn-group {
+    border-radius: 0.375rem;
+    box-shadow:
+        0 0 0 1px var(--sh-border),
+        var(--sh-shadow-xs);
+}
+
+.fi-btn-group > .fi-btn:nth-child(1 of .fi-btn) {
+    border-start-start-radius: 0.375rem;
+    border-end-start-radius: 0.375rem;
+}
+
+.fi-btn-group > .fi-btn:nth-last-child(1 of .fi-btn) {
+    border-start-end-radius: 0.375rem;
+    border-end-end-radius: 0.375rem;
+}
+
+.fi-btn-group > .fi-btn:not(:nth-child(1 of .fi-btn)) {
+    box-shadow: -1px 0 0 0 var(--sh-border);
+}
+
+.fi-btn-group > .fi-btn[aria-pressed]:not(.fi-disabled):not([disabled]):focus-visible {
+    z-index: 1;
+    box-shadow: 0 0 0 3px var(--sh-ring);
+}

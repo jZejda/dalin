@@ -1,6 +1,7 @@
 @import '../../../../vendor/filament/filament/resources/css/theme.css';
 @import '../../app.css';
 @import './compact.css';
+@import './shadcn.css';
 
 @source '../../../../app/Filament';
 @source '../../../../resources/views/filament';
