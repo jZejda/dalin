@@ -982,3 +982,57 @@ input[type='radio'].fi-radio-input:disabled {
 .fi-fo-file-upload .filepond--label-action:hover {
     text-decoration-color: currentColor;
 }
+
+/* ==========================================================================
+   Database notifications panel (slide-over from the sidebar bell)
+   The generic modal padding above must not apply here: the list runs flush
+   to the window edges, only the header keeps its 1.5rem gutter.
+   ========================================================================== */
+.fi-no-database.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-content {
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.fi-no-database.fi-modal.fi-modal > .fi-modal-window-ctn > .fi-modal-window:not(.fi-modal-window-has-footer) .fi-modal-content {
+    margin-bottom: 0;
+}
+
+.fi-no-database .fi-no-notifications {
+    border-top: 1px solid var(--sh-border);
+    border-color: var(--sh-border);
+    --tw-divide-color: var(--sh-border);
+}
+
+.fi-no-database .fi-no-notifications > * {
+    border-color: var(--sh-border);
+}
+
+.fi-no-database .fi-no-notification-unread-ctn::before {
+    background-color: var(--color-primary-500);
+}
+
+/* ==========================================================================
+   Tooltips  (shadcn Tooltip: inverted colours, text-xs, rounded-md, px-3 py-1.5)
+   Filament renders tippy.js; the box and arrow share --tooltip-bg.
+   ========================================================================== */
+.tippy-box,
+.tippy-box[data-theme~='light'] {
+    --tooltip-bg: var(--color-gray-900);
+    background-color: var(--tooltip-bg);
+    color: var(--color-gray-50);
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 400;
+    box-shadow: none;
+}
+
+:root.dark .tippy-box,
+:root.dark .tippy-box[data-theme~='light'] {
+    --tooltip-bg: var(--color-gray-50);
+    color: var(--color-gray-900);
+}
+
+.tippy-box > .tippy-content {
+    padding: 0.375rem 0.75rem;
+}
