@@ -108,7 +108,7 @@ and the rich-editor toolbar.
 - Tailwind 4 moves the toggle thumb with the `translate` property, not `transform` — override
   `translate`, otherwise the thumb is shifted twice
 - Not restyled (still Filament defaults):
-  button groups, toggle buttons, vertical tabs
+  vertical tabs
 - The database-notifications slide-over (sidebar bell) is a modal too, but its list runs flush to the
   window edges; `shadcn.css` zeroes the content padding for `.fi-no-database` — keep that override if
   you touch the generic modal padding
