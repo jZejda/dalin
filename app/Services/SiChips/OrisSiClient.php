@@ -301,7 +301,7 @@ class OrisSiClient
     protected function post(string $method, array $params = []): array
     {
         try {
-            $client = new GuzzleClient();
+            $client = app(GuzzleClient::class);
             $response = $client->create()->request('POST', 'API', $client->generateMultipartForm($method, $params) + [
                 'connect_timeout' => self::CONNECT_TIMEOUT_SECONDS,
                 'timeout' => self::TIMEOUT_SECONDS,

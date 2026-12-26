@@ -39,7 +39,7 @@ class OrisServiceEntryClient
     /** @param array<string, mixed> $params */
     private function request(string $method, array $params): OrisServiceEntryResponse
     {
-        $guzzleClient = new GuzzleClient();
+        $guzzleClient = app(GuzzleClient::class);
         $clientResponse = $guzzleClient->create()->request(
             'POST',
             'API',

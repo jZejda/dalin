@@ -380,6 +380,7 @@ describe('ORIS member cache', function (): void {
 
     it('serves club members from the cache without custom class objects', function (): void {
         $member = new OrisClubMember(77, 1077, 'ABM0001', [new SiChipData(222)], completePerson());
+        config(['site-config.oris_credentials.general.clubkey' => 'test-key', 'demo.enabled' => false]);
         Cache::put(OrisSiClient::CACHE_KEY, [77 => $member->withoutPerson()->toArray()], 60);
 
         $members = (new OrisSiClient())->clubMembers();
