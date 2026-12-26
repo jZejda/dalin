@@ -94,7 +94,7 @@ class OrisEntryClient
 
     private function request(string $method, array $params): CreateEntry
     {
-        $guzzleClient = new GuzzleClient();
+        $guzzleClient = app(GuzzleClient::class);
         $clientResponse = $guzzleClient->create()->request(
             'POST',
             'API',

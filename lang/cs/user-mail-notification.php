@@ -82,8 +82,75 @@ return [
     ],
 
     'common' => [
+        'copy' => 'Zkopírovat',
         'copied_title' => 'Zkopírováno',
         'error_title'  => 'Chyba',
+    ],
+
+    'api_key' => [
+        'buttons' => [
+            'generate' => 'Vygenerovat API klíč',
+            'regenerate' => 'Přegenerovat klíč',
+            'regenerate_confirm' => 'Opravdu chcete přegenerovat API klíč? Starý klíč přestane fungovat.',
+            'delete' => 'Smazat klíč',
+            'delete_confirm' => 'Opravdu chcete smazat API klíč? Tuto akci nelze vrátit zpět.',
+        ],
+        'hash' => [
+            'heading' => 'Hash API klíče',
+            'description' => 'Tento hash použijte v hlavičce x-apikey při volání API. Zůstane viditelný i po obnovení stránky.',
+        ],
+        'active' => [
+            'heading' => 'Aktivní API klíč',
+            'description' => 'Máte aktivní API klíč. Hash klíče je zobrazen výše. Můžete jej přegenerovat (starý klíč přestane fungovat) nebo smazat.',
+        ],
+        'none' => [
+            'heading' => 'Žádný API klíč',
+            'description' => 'Nemáte vygenerovaný API klíč. Vygenerujte si jej pro přístup k API.',
+        ],
+        'important' => [
+            'heading' => 'Důležité informace',
+            'hash_visible' => 'Hash API klíče je zobrazen výše a zůstane viditelný i po obnovení stránky',
+            'header' => 'Použijte hash v hlavičce x-apikey při volání API',
+            'secret' => 'Uchovávejte hash v tajnosti a nesdílejte jej s nikým',
+            'manage' => 'Klíč můžete kdykoliv přegenerovat nebo smazat',
+            'regenerate' => 'Po přegenerování přestane starý klíč fungovat',
+        ],
+    ],
+
+    'calendar' => [
+        'buttons' => [
+            'generate' => 'Vygenerovat token',
+            'regenerate' => 'Přegenerovat token',
+            'regenerate_confirm' => 'Opravdu chcete přegenerovat token? Starý token přestane fungovat a všechny odkazy na kanály budou neplatné.',
+            'revoke' => 'Zrušit token',
+            'revoke_confirm' => 'Opravdu chcete zrušit token? Všechny odkazy na kanály budou neplatné.',
+            'add_to_calendar' => 'Přidat do kalendáře',
+            'add_to_google' => 'Přidat do Google Kalendáře',
+        ],
+        'feeds' => [
+            'races' => 'Závody',
+            'trainings' => 'Tréninky',
+        ],
+        'public' => [
+            'heading' => 'Veřejné kalendáře',
+            'description' => 'Veřejné iCal feedy jsou dostupné bez přihlášení. Přidejte je do Google Calendar, Apple Calendar nebo jiné aplikace.',
+        ],
+        'private' => [
+            'heading' => 'Soukromé kalendáře',
+            'description' => 'Máte aktivní token pro přístup k iCalendar kanálům. Používejte níže uvedené adresy v aplikacích, které podporují iCalendar formát.',
+        ],
+        'none' => [
+            'heading' => 'Žádný kalendářový token',
+            'description' => 'Nemáte vygenerovaný token. Vygenerujte si jej pro přístup k vašim osobním iCalendar kanálům.',
+        ],
+        'important' => [
+            'heading' => 'Důležité informace',
+            'purpose' => 'Token slouží pro přístup k vašim osobním iCalendar kanálům',
+            'visible' => 'Adresy kanálů jsou vždy viditelné, dokud máte aktivní token',
+            'manage' => 'Token můžete kdykoliv přegenerovat nebo zrušit',
+            'regenerate' => 'Po přegenerování přestane starý token fungovat',
+            'apps' => 'Používejte odkaz na kanál v aplikacích podporujících iCalendar (např. Google Calendar, Apple Calendar, Outlook)',
+        ],
     ],
 
     'actions' => [

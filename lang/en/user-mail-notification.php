@@ -82,8 +82,75 @@ return [
     ],
 
     'common' => [
+        'copy' => 'Copy',
         'copied_title' => 'Copied',
         'error_title'  => 'Error',
+    ],
+
+    'api_key' => [
+        'buttons' => [
+            'generate' => 'Generate API key',
+            'regenerate' => 'Regenerate key',
+            'regenerate_confirm' => 'Really regenerate the API key? The old key stops working.',
+            'delete' => 'Delete key',
+            'delete_confirm' => 'Really delete the API key? This cannot be undone.',
+        ],
+        'hash' => [
+            'heading' => 'API key hash',
+            'description' => 'Send this hash in the x-apikey header when calling the API. It stays visible after reloading the page.',
+        ],
+        'active' => [
+            'heading' => 'Active API key',
+            'description' => 'You have an active API key. Its hash is shown above. You can regenerate it (the old key stops working) or delete it.',
+        ],
+        'none' => [
+            'heading' => 'No API key',
+            'description' => 'You have not generated an API key yet. Generate one to access the API.',
+        ],
+        'important' => [
+            'heading' => 'Important information',
+            'hash_visible' => 'The API key hash is shown above and stays visible after reloading the page',
+            'header' => 'Send the hash in the x-apikey header when calling the API',
+            'secret' => 'Keep the hash secret and do not share it with anyone',
+            'manage' => 'You can regenerate or delete the key at any time',
+            'regenerate' => 'After regeneration the old key stops working',
+        ],
+    ],
+
+    'calendar' => [
+        'buttons' => [
+            'generate' => 'Generate token',
+            'regenerate' => 'Regenerate token',
+            'regenerate_confirm' => 'Really regenerate the token? The old token stops working and all feed links become invalid.',
+            'revoke' => 'Revoke token',
+            'revoke_confirm' => 'Really revoke the token? All feed links become invalid.',
+            'add_to_calendar' => 'Add to calendar',
+            'add_to_google' => 'Add to Google Calendar',
+        ],
+        'feeds' => [
+            'races' => 'Races',
+            'trainings' => 'Trainings',
+        ],
+        'public' => [
+            'heading' => 'Public calendars',
+            'description' => 'Public iCal feeds are available without logging in. Add them to Google Calendar, Apple Calendar or another app.',
+        ],
+        'private' => [
+            'heading' => 'Private calendars',
+            'description' => 'You have an active token for your iCalendar feeds. Use the addresses below in apps that support the iCalendar format.',
+        ],
+        'none' => [
+            'heading' => 'No calendar token',
+            'description' => 'You have not generated a token yet. Generate one to access your personal iCalendar feeds.',
+        ],
+        'important' => [
+            'heading' => 'Important information',
+            'purpose' => 'The token gives access to your personal iCalendar feeds',
+            'visible' => 'Feed addresses stay visible as long as you have an active token',
+            'manage' => 'You can regenerate or revoke the token at any time',
+            'regenerate' => 'After regeneration the old token stops working',
+            'apps' => 'Use the feed link in apps that support iCalendar (e.g. Google Calendar, Apple Calendar, Outlook)',
+        ],
     ],
 
     'actions' => [
