@@ -82,11 +82,19 @@ return [
     ],
 
     'common' => [
+        'copy' => 'Copy',
         'copied_title' => 'Copied',
         'error_title'  => 'Error',
     ],
 
     'api_key' => [
+        'buttons' => [
+            'generate' => 'Generate API key',
+            'regenerate' => 'Regenerate key',
+            'regenerate_confirm' => 'Really regenerate the API key? The old key stops working.',
+            'delete' => 'Delete key',
+            'delete_confirm' => 'Really delete the API key? This cannot be undone.',
+        ],
         'hash' => [
             'heading' => 'API key hash',
             'description' => 'Send this hash in the x-apikey header when calling the API. It stays visible after reloading the page.',
@@ -110,6 +118,27 @@ return [
     ],
 
     'calendar' => [
+        'buttons' => [
+            'generate' => 'Generate token',
+            'regenerate' => 'Regenerate token',
+            'regenerate_confirm' => 'Really regenerate the token? The old token stops working and all feed links become invalid.',
+            'revoke' => 'Revoke token',
+            'revoke_confirm' => 'Really revoke the token? All feed links become invalid.',
+            'add_to_calendar' => 'Add to calendar',
+            'add_to_google' => 'Add to Google Calendar',
+        ],
+        'feeds' => [
+            'races' => 'Races',
+            'trainings' => 'Trainings',
+        ],
+        'public' => [
+            'heading' => 'Public calendars',
+            'description' => 'Public iCal feeds are available without logging in. Add them to Google Calendar, Apple Calendar or another app.',
+        ],
+        'private' => [
+            'heading' => 'Private calendars',
+            'description' => 'You have an active token for your iCalendar feeds. Use the addresses below in apps that support the iCalendar format.',
+        ],
         'none' => [
             'heading' => 'No calendar token',
             'description' => 'You have not generated a token yet. Generate one to access your personal iCalendar feeds.',

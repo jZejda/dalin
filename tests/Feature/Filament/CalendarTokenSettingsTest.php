@@ -74,3 +74,23 @@ test('user with existing token sees calendar_token set on fresh page load', func
         ->assertSet('has_calendar_token', true)
         ->assertSet('calendar_token', $this->user->calendar_token);
 });
+
+test('private feeds and token buttons are shown once a token exists', function () {
+    $this->user->calendar_token = 'abc123';
+    $this->user->save();
+
+    Livewire::test(UserMailNotification::class)
+        ->assertSee(url('/api/feed/kalendar/zavody/me') . '/abc123')
+        ->assertSeeHtml('wire:click="regenerateCalendarToken"')
+        ->assertSeeHtml('wire:click="revokeCalendarToken"')
+        ->assertSeeHtml('wire:confirm="' . __('user-mail-notification.calendar.buttons.revoke_confirm') . '"');
+});
+
+test('api key buttons follow the state of the key', function () {
+    Livewire::test(UserMailNotification::class)
+        ->assertSeeHtml('wire:click="generateApiKey"')
+        ->call('generateApiKey')
+        ->assertDontSeeHtml('wire:click="generateApiKey"')
+        ->assertSeeHtml('wire:click="regenerateApiKey"')
+        ->assertSeeHtml('wire:confirm="' . __('user-mail-notification.api_key.buttons.delete_confirm') . '"');
+});

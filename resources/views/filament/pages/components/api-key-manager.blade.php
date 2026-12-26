@@ -7,19 +7,17 @@
             :description="__('user-mail-notification.api_key.hash.description')"
         >
             <x-slot name="footer">
-                <div class="flex w-full gap-2">
+                <div class="flex w-full items-center gap-2">
                     <div class="flex-1 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 rounded-lg p-3 font-mono text-sm break-all">
                         {{ $apiKey }}
                     </div>
-                    <button
-                        type="button"
-                        onclick="navigator.clipboard.writeText('{{ $apiKey }}'); $wire.call('copyApiKey')"
-                        class="flex-shrink-0 px-4 py-2 bg-success-600 hover:bg-success-700 text-white rounded-lg transition-colors"
+                    <x-filament::button
+                        x-on:click="navigator.clipboard.writeText({{ \Illuminate\Support\Js::from($apiKey) }}).then(() => $wire.copyApiKey())"
+                        color="gray"
+                        :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::Copy"
                     >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
-                        </svg>
-                    </button>
+                        {{ __('user-mail-notification.common.copy') }}
+                    </x-filament::button>
                 </div>
             </x-slot>
         </x-filament::callout>
@@ -33,30 +31,24 @@
                 :description="__('user-mail-notification.api_key.active.description')"
             />
 
-            <div class="flex gap-3">
-                <button
-                    type="button"
+            <div class="flex flex-wrap gap-3">
+                <x-filament::button
                     wire:click="regenerateApiKey"
-                    wire:confirm="Opravdu chcete přegenerovat API klíč? Starý klíč přestane fungovat."
-                    class="flex-1 px-4 py-2 bg-warning-600 hover:bg-warning-700 text-white rounded-lg transition-colors flex items-center justify-center gap-2"
+                    :wire:confirm="__('user-mail-notification.api_key.buttons.regenerate_confirm')"
+                    color="gray"
+                    :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::RefreshCw"
                 >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                    </svg>
-                    Přegenerovat klíč
-                </button>
+                    {{ __('user-mail-notification.api_key.buttons.regenerate') }}
+                </x-filament::button>
 
-                <button
-                    type="button"
+                <x-filament::button
                     wire:click="deleteApiKey"
-                    wire:confirm="Opravdu chcete smazat API klíč? Tuto akci nelze vrátit zpět."
-                    class="flex-1 px-4 py-2 bg-danger-600 hover:bg-danger-700 text-white rounded-lg transition-colors flex items-center justify-center gap-2"
+                    :wire:confirm="__('user-mail-notification.api_key.buttons.delete_confirm')"
+                    color="danger"
+                    :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::Trash2"
                 >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                    </svg>
-                    Smazat klíč
-                </button>
+                    {{ __('user-mail-notification.api_key.buttons.delete') }}
+                </x-filament::button>
             </div>
         </div>
     @else
@@ -67,16 +59,12 @@
                 :description="__('user-mail-notification.api_key.none.description')"
             />
 
-            <button
-                type="button"
+            <x-filament::button
                 wire:click="generateApiKey"
-                class="w-full px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors flex items-center justify-center gap-2"
+                :icon="\CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::Plus"
             >
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                </svg>
-                Vygenerovat API klíč
-            </button>
+                {{ __('user-mail-notification.api_key.buttons.generate') }}
+            </x-filament::button>
         </div>
     @endif
 
