@@ -41,10 +41,20 @@ return [
         'unknown' => 'Nelze zjistit',
     ],
 
+    'person_fields' => [
+        'firstname' => 'jméno',
+        'lastname' => 'příjmení',
+        'email' => 'e-mail',
+        'street' => 'ulice',
+        'city' => 'město',
+        'zip' => 'PSČ',
+        'country' => 'země',
+    ],
+
     'errors' => [
         'not_configured' => 'Chybí klubový klíč ORIS, nebo běží demo režim.',
         'too_many_chips' => 'ORIS umí uložit nejvýše :max čipy.',
-        'person_incomplete' => 'V ORISu chybí povinné údaje osoby (:fields), čipy proto nelze bezpečně zapsat. Doplň je v ORISu.',
+        'person_incomplete' => 'V ORISu chybí povinné údaje osoby (:fields), čipy proto nelze zapsat. Doplň je v ORISu, Dalin změnu načte do 10 minut.',
         'edit_failed' => 'ORIS odmítl změnu čipů (stav: :status).',
         'not_linked' => 'Registrace nebyla v ORISu nalezena.',
         'nothing_to_push' => 'Registrace nemá v Dalinu žádný čip, nic se neodešle.',
@@ -55,6 +65,7 @@ return [
     ],
 
     'overview' => [
+        'missing_in_oris' => 'V ORISu chybí: :fields',
         'navigation_label' => 'Čipy Dalin × ORIS',
         'title' => 'Porovnání SI čipů Dalin × ORIS',
         'description' => 'Přehled registrací a jejich SI čipů v Dalinu a v ORISu. Čip z ORISu si můžeš převzít do Dalinu u každé registrace zvlášť.',
@@ -100,6 +111,7 @@ return [
                 'notification_failed' => 'Čipy se nepodařilo odeslat do ORISu',
             ],
         ],
+        'empty_no_differences' => 'Všechny čipy se shodují s ORISem',
         'empty_heading' => 'Žádné registrace',
     ],
 

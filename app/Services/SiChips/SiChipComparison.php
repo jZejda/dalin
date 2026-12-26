@@ -35,4 +35,18 @@ final readonly class SiChipComparison
     {
         return $this->dalinChips !== [] && in_array($this->status, [SiSyncStatus::Differs, SiSyncStatus::MissingInOris], true);
     }
+
+    /**
+     * Why ORIS would refuse the push although there is something to push, null when nothing stands in the way.
+     */
+    public function pushBlockedReason(): ?string
+    {
+        $missing = $this->orisMember->missingFields ?? [];
+
+        if ($missing === [] || ! $this->canPushToOris()) {
+            return null;
+        }
+
+        return __('si-chip.errors.person_incomplete', ['fields' => OrisSiClient::fieldLabels($missing)]);
+    }
 }

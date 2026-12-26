@@ -20,7 +20,7 @@ class OrisSiClient
 {
     public const string METHOD = 'getClubUserList';
 
-    public const string CACHE_KEY = 'oris.club-members-si.v2';
+    public const string CACHE_KEY = 'oris.club-members-si.v3';
 
     public const string ERROR_CACHE_KEY = 'oris.club-members-si.error';
 
@@ -166,12 +166,15 @@ class OrisSiClient
                 continue;
             }
 
+            $person = $this->parsePerson($row);
+
             $members[$userId] = new OrisClubMember(
                 $userId,
                 (int) ($row['ID'] ?? 0),
                 (string) ($row['RegNum'] ?? ''),
                 $this->parseChips($row),
-                $this->parsePerson($row),
+                $person,
+                self::missingPersonFields($person),
             );
         }
 
@@ -233,6 +236,26 @@ class OrisSiClient
     }
 
     /**
+     * @param  array<string, string>  $person
+     * @return list<string>
+     */
+    private static function missingPersonFields(array $person): array
+    {
+        return array_values(array_filter(
+            self::REQUIRED_PERSON_FIELDS,
+            fn (string $field): bool => ! isset($person[$field]),
+        ));
+    }
+
+    /**
+     * @param  list<string>  $fields  editPerson field names
+     */
+    public static function fieldLabels(array $fields): string
+    {
+        return implode(', ', array_map(fn (string $field): string => __('si-chip.person_fields.'.$field), $fields));
+    }
+
+    /**
      * Parameters of an editPerson call that replaces the chips of the person with the given ones
      * and keeps every other field as ORIS currently has it.
      *
@@ -247,13 +270,10 @@ class OrisSiClient
             throw new OrisSiException(__('si-chip.errors.too_many_chips', ['max' => self::SLOTS]));
         }
 
-        $missing = array_values(array_filter(
-            self::REQUIRED_PERSON_FIELDS,
-            fn (string $field): bool => ! isset($member->person[$field]),
-        ));
+        $missing = self::missingPersonFields($member->person);
 
         if ($missing !== []) {
-            throw new OrisSiException(__('si-chip.errors.person_incomplete', ['fields' => implode(', ', $missing)]));
+            throw new OrisSiException(__('si-chip.errors.person_incomplete', ['fields' => self::fieldLabels($missing)]));
         }
 
         $payload = ['userid' => $member->userId] + $member->person;

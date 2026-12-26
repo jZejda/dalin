@@ -58,10 +58,10 @@ class EditUserRaceProfile extends EditRecord
             ->warning()
             ->icon(LucideIcon::TriangleAlert)
             ->visible(fn (): bool => $this->siComparison()?->status->isDifference() === true)
-            ->description(fn (): string => __('si-chip.profile.differs_notice', [
+            ->description(fn (): string => trim(__('si-chip.profile.differs_notice', [
                 'oris' => $this->chipLabels($this->siComparison()->orisChips ?? []),
                 'dalin' => $this->chipLabels($this->siComparison()->dalinChips ?? []),
-            ]))
+            ]).' '.$this->siComparison()?->pushBlockedReason()))
             ->actions([
                 $this->syncSiToOrisAction()->button(),
             ]);
@@ -97,7 +97,10 @@ class EditUserRaceProfile extends EditRecord
         app(OrisSiClient::class)->forget();
         $this->siComparisonLoaded = false;
 
-        if ($this->siComparison()?->canPushToOris() === true) {
+        $comparison = $this->siComparison();
+
+        // When ORIS would refuse the write, the callout says what to fill in instead of asking.
+        if ($comparison?->canPushToOris() === true && $comparison->pushBlockedReason() === null) {
             $this->mountAction('syncSiToOris');
         }
     }
@@ -112,6 +115,7 @@ class EditUserRaceProfile extends EditRecord
             ->icon(LucideIcon::ArrowUpFromLine)
             ->color('gray')
             ->visible(fn (): bool => $this->siComparison()?->canPushToOris() === true)
+            ->disabled(fn (): bool => $this->siComparison()?->pushBlockedReason() !== null)
             ->requiresConfirmation()
             ->modalHeading(__('si-chip.profile.modal_heading'))
             ->modalContent(fn (): View => SiChipModalText::make(

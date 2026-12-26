@@ -15,6 +15,7 @@ final readonly class OrisClubMember
     /**
      * @param  list<SiChipData>  $chips  non-empty ORIS chip slots in slot order (SI, SI2, SI3)
      * @param  array<string, string>  $person  editPerson fields as ORIS currently holds them (email, street, ...)
+     * @param  list<string>  $missingFields  names of the required editPerson fields that ORIS has blank
      */
     public function __construct(
         public int $userId,
@@ -22,21 +23,22 @@ final readonly class OrisClubMember
         public string $regNum,
         public array $chips,
         public array $person = [],
+        public array $missingFields = [],
     ) {
     }
 
     /**
-     * Copy without the personal data - used for the cache, where only chips are needed.
+     * Copy without the personal data - used for the cache. Names of the blank fields stay, their values do not exist.
      */
     public function withoutPerson(): self
     {
-        return new self($this->userId, $this->clubUserId, $this->regNum, $this->chips);
+        return new self($this->userId, $this->clubUserId, $this->regNum, $this->chips, [], $this->missingFields);
     }
 
     /**
      * Plain-array form for the cache (Laravel does not restore custom classes from the cache).
      *
-     * @return array{userId: int, clubUserId: int, regNum: string, chips: list<array{si: int, sport: int, type: int}>, person: array<string, string>}
+     * @return array{userId: int, clubUserId: int, regNum: string, chips: list<array{si: int, sport: int, type: int}>, person: array<string, string>, missingFields: list<string>}
      */
     public function toArray(): array
     {
@@ -50,6 +52,7 @@ final readonly class OrisClubMember
                 'type' => $chip->type->value,
             ], $this->chips),
             'person' => $this->person,
+            'missingFields' => $this->missingFields,
         ];
     }
 
@@ -77,6 +80,7 @@ final readonly class OrisClubMember
             (string) $data['regNum'],
             $chips,
             $person,
+            array_values(array_map(strval(...), (array) ($data['missingFields'] ?? []))),
         );
     }
 }

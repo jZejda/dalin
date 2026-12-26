@@ -41,10 +41,20 @@ return [
         'unknown' => 'Unknown',
     ],
 
+    'person_fields' => [
+        'firstname' => 'first name',
+        'lastname' => 'last name',
+        'email' => 'e-mail',
+        'street' => 'street',
+        'city' => 'city',
+        'zip' => 'ZIP code',
+        'country' => 'country',
+    ],
+
     'errors' => [
         'not_configured' => 'The ORIS club key is missing or demo mode is on.',
         'too_many_chips' => 'ORIS can store at most :max chips.',
-        'person_incomplete' => 'ORIS is missing required person data (:fields), so the chips cannot be written safely. Fill it in in ORIS.',
+        'person_incomplete' => 'ORIS is missing required person data (:fields), so the chips cannot be written. Fill it in in ORIS, Dalin picks the change up within 10 minutes.',
         'edit_failed' => 'ORIS rejected the chip change (status: :status).',
         'not_linked' => 'The registration was not found in ORIS.',
         'nothing_to_push' => 'The registration has no chip in Dalin, nothing is sent.',
@@ -55,6 +65,7 @@ return [
     ],
 
     'overview' => [
+        'missing_in_oris' => 'Missing in ORIS: :fields',
         'navigation_label' => 'Chips Dalin × ORIS',
         'title' => 'SI chips comparison Dalin × ORIS',
         'description' => 'Overview of registrations and their SI chips in Dalin and in ORIS. You can take the chips over from ORIS into Dalin for each registration separately.',
@@ -100,6 +111,7 @@ return [
                 'notification_failed' => 'Could not send the chips to ORIS',
             ],
         ],
+        'empty_no_differences' => 'All chips match ORIS',
         'empty_heading' => 'No registrations',
     ],
 

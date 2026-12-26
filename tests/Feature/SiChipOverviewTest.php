@@ -171,11 +171,12 @@ describe('overview page', function (): void {
         fakeOris([77 => orisMember(77, [new SiChipData(111)])]);
 
         Livewire::test(SiChipOverview::class)
+            ->removeTableFilter('only_differences')
             ->searchTable($profile->reg_number)
             ->assertTableActionHidden('pull_from_oris', $profile);
     });
 
-    it('filters differences only', function (): void {
+    it('shows only differences by default and everything once the filter is removed', function (): void {
         actingAsSuperAdmin();
         $same = UserRaceProfile::factory()->create(['si' => 111, 'oris_id' => '77', 'active' => true]);
         $differs = UserRaceProfile::factory()->create(['si' => 333, 'oris_id' => '78', 'active' => true]);
@@ -185,9 +186,28 @@ describe('overview page', function (): void {
         ]);
 
         Livewire::test(SiChipOverview::class)
-            ->filterTable('only_differences', true)
             ->assertCanSeeTableRecords([$differs])
-            ->assertCanNotSeeTableRecords([$same]);
+            ->assertCanNotSeeTableRecords([$same])
+            ->removeTableFilter('only_differences')
+            ->searchTable($same->reg_number)
+            ->assertCanSeeTableRecords([$same]);
+    });
+
+    it('lets a picked status win over the default differences filter', function (): void {
+        actingAsSuperAdmin();
+        $same = UserRaceProfile::factory()->create(['si' => 111, 'oris_id' => '77', 'active' => true]);
+        fakeOris([77 => orisMember(77, [new SiChipData(111)])]);
+
+        Livewire::test(SiChipOverview::class)
+            ->filterTable('status', SiSyncStatus::InSync->value)
+            ->assertCanSeeTableRecords([$same]);
+    });
+
+    it('says that everything matches when there is no difference', function (): void {
+        actingAsSuperAdmin();
+        fakeOris([]);
+
+        Livewire::test(SiChipOverview::class)->assertSee(__('si-chip.overview.empty_no_differences'));
     });
 
     it('stays usable when ORIS cannot be read', function (): void {
@@ -321,6 +341,42 @@ describe('push to ORIS', function (): void {
             ->assertNotified(__('si-chip.overview.actions.push.notification_title'));
     });
 
+    it('disables the push action and names the data missing in ORIS', function (): void {
+        actingAsSuperAdmin();
+        $profile = UserRaceProfile::factory()->create(['si' => 111, 'oris_id' => '77', 'active' => true]);
+        $member = new OrisClubMember(77, 1077, 'ABM0001', [new SiChipData(999)], [], ['email', 'zip']);
+
+        $client = pushableClient([77 => $member]);
+        $client->shouldReceive('editChips')->never();
+        app()->instance(OrisSiClient::class, $client);
+
+        Livewire::test(SiChipOverview::class)
+            ->searchTable($profile->reg_number)
+            ->assertTableActionVisible('push_to_oris', $profile)
+            ->assertTableActionDisabled('push_to_oris', $profile)
+            ->assertTableActionEnabled('pull_from_oris', $profile)
+            ->assertSee(__('si-chip.overview.missing_in_oris', ['fields' => 'e-mail, PSČ']));
+    });
+
+    it('does not report missing data for a profile that has nothing to push', function (): void {
+        $profile = UserRaceProfile::factory()->create(['si' => 111, 'oris_id' => '77']);
+        $member = new OrisClubMember(77, 1077, 'ABM0001', [new SiChipData(111)], [], ['email']);
+
+        expect((new SiChipComparator())->compare($profile, [77 => $member])->pushBlockedReason())->toBeNull();
+    });
+
+    it('remembers the names of blank required fields in the cached member', function (): void {
+        $member = (new OrisSiClient())->parseMembers([[
+            'ID' => 1, 'UserID' => 1, 'FirstName' => 'Jana', 'LastName' => 'N', 'Email' => '',
+            'Street' => 'x', 'City' => 'y', 'Zip' => '1', 'Country' => 'CZ',
+        ]])[1];
+
+        $cached = OrisClubMember::fromArray($member->withoutPerson()->toArray());
+
+        expect($cached->missingFields)->toBe(['email'])
+            ->and($cached->person)->toBe([]);
+    });
+
     it('hides the push action when ORIS is not configured', function (): void {
         actingAsSuperAdmin();
         $profile = UserRaceProfile::factory()->create(['si' => 111, 'oris_id' => '77', 'active' => true]);
@@ -349,6 +405,22 @@ describe('profile edit page', function (): void {
             ->fillForm(['si' => 555])
             ->call('save')
             ->assertActionMounted('syncSiToOris');
+    });
+
+    it('explains what is missing in ORIS instead of asking after the chip is saved', function (): void {
+        $user = actingAsSuperAdmin();
+        $profile = UserRaceProfile::factory()->create(['si' => 111, 'oris_id' => '77', 'user_id' => $user->id, 'gender' => 'H']);
+        $member = new OrisClubMember(77, 1077, 'ABM0001', [new SiChipData(111)], [], ['email']);
+
+        $client = pushableClient([77 => $member]);
+        $client->shouldReceive('forget');
+        app()->instance(OrisSiClient::class, $client);
+
+        Livewire::test(App\Filament\Clusters\Other\Resources\UserRaceProfiles\Pages\EditUserRaceProfile::class, ['record' => $profile->getKey()])
+            ->fillForm(['si' => 555])
+            ->call('save')
+            ->assertActionNotMounted('syncSiToOris')
+            ->assertSee(__('si-chip.errors.person_incomplete', ['fields' => 'e-mail']));
     });
 
     it('does not ask when the chips are the same in both systems', function (): void {

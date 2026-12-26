@@ -148,7 +148,8 @@ class SiChipOverview extends Page implements HasForms, HasTable
                     ->label(__('si-chip.overview.columns.status'))
                     ->state(fn (UserRaceProfile $record): SiSyncStatus => $this->comparisonFor($record)->status)
                     ->badge()
-                    ->size(TextSize::Large),
+                    ->size(TextSize::Large)
+                    ->description(fn (UserRaceProfile $record): ?string => $this->missingInOris($record)),
             ])
             ->defaultSort('last_name')
             ->filters([
@@ -160,9 +161,12 @@ class SiChipOverview extends Page implements HasForms, HasTable
                 Filter::make('only_differences')
                     ->label(__('si-chip.overview.filters.only_differences'))
                     ->toggle()
-                    ->query(fn (Builder $query): Builder => $query->whereIn('id', $this->profileIdsWithStatus(
-                        array_filter(SiSyncStatus::cases(), fn (SiSyncStatus $status): bool => $status->isDifference())
-                    ))),
+                    ->default()
+                    ->query(fn (Builder $query): Builder => $this->showsOnlyDifferences()
+                        ? $query->whereIn('id', $this->profileIdsWithStatus(
+                            array_filter(SiSyncStatus::cases(), fn (SiSyncStatus $status): bool => $status->isDifference())
+                        ))
+                        : $query),
                 SelectFilter::make('status')
                     ->label(__('si-chip.overview.filters.status'))
                     ->options(SiSyncStatus::class)
@@ -182,8 +186,10 @@ class SiChipOverview extends Page implements HasForms, HasTable
                 Action::make('push_to_oris')
                     ->label(__('si-chip.overview.actions.push.label'))
                     ->icon(LucideIcon::ArrowUpFromLine)
-                    ->color('warning')
+                    ->color(fn (UserRaceProfile $record): string => $this->comparisonFor($record)->pushBlockedReason() === null ? 'warning' : 'gray')
                     ->visible(fn (UserRaceProfile $record): bool => app(OrisSiClient::class)->isConfigured() && $this->comparisonFor($record)->canPushToOris())
+                    ->disabled(fn (UserRaceProfile $record): bool => $this->comparisonFor($record)->pushBlockedReason() !== null)
+                    ->tooltip(fn (UserRaceProfile $record): ?string => $this->comparisonFor($record)->pushBlockedReason())
                     ->requiresConfirmation()
                     ->modalHeading(__('si-chip.overview.actions.push.modal_heading'))
                     ->modalContent(function (UserRaceProfile $record): View {
@@ -269,7 +275,9 @@ class SiChipOverview extends Page implements HasForms, HasTable
                             ->send();
                     }),
             ])
-            ->emptyStateHeading(__('si-chip.overview.empty_heading'))
+            ->emptyStateHeading(fn (): string => $this->showsOnlyDifferences() && blank($this->getTableSearch())
+                ? __('si-chip.overview.empty_no_differences')
+                : __('si-chip.overview.empty_heading'))
             ->emptyStateIcon(LucideIcon::Nfc);
     }
 
@@ -280,6 +288,37 @@ class SiChipOverview extends Page implements HasForms, HasTable
     private function chipLabels(array $chips): array
     {
         return array_map(fn (SiChipData $chip): string => $chip->label(), $chips);
+    }
+
+    /**
+     * The "differences only" filter is on by default, so it steps aside where it would leave the table
+     * empty for no obvious reason: ORIS could not be read, or a particular status was picked.
+     */
+    private function showsOnlyDifferences(): bool
+    {
+        if (($this->getTableFilterState('only_differences')['isActive'] ?? false) !== true) {
+            return false;
+        }
+
+        $this->comparisons();
+
+        return $this->orisError === null && blank($this->getTableFilterState('status')['value'] ?? null);
+    }
+
+    /**
+     * Short note under the status: which required data the person lacks in ORIS (the tooltip is not reachable on touch).
+     */
+    private function missingInOris(UserRaceProfile $profile): ?string
+    {
+        $comparison = $this->comparisonFor($profile);
+
+        if ($comparison->pushBlockedReason() === null) {
+            return null;
+        }
+
+        return __('si-chip.overview.missing_in_oris', [
+            'fields' => OrisSiClient::fieldLabels($comparison->orisMember->missingFields ?? []),
+        ]);
     }
 
     private function comparisonFor(UserRaceProfile $profile): SiChipComparison
