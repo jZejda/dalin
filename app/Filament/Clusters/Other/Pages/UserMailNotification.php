@@ -183,7 +183,7 @@ class UserMailNotification extends Page implements HasForms
     }
 
     /**
-     * Toggles below each other, the "all addresses" one split off by a line; the timing inputs go to the side.
+     * Toggles below each other, the "all addresses" one split off by a line; the timing inputs go to a tinted box on the side.
      *
      * @param string $key key of the section texts in the lang file
      * @param list<Toggle> $toggles
@@ -200,7 +200,11 @@ class UserMailNotification extends Page implements HasForms
         ];
 
         if ($inputs !== []) {
-            $schema[] = Group::make($inputs);
+            $schema[] = Section::make(__('user-mail-notification.timing.heading'))
+                ->icon(LucideIcon::ClockPlus)
+                ->compact()
+                ->secondary()
+                ->schema($inputs);
         }
 
         return Section::make(__("user-mail-notification.sections.{$key}.heading"))

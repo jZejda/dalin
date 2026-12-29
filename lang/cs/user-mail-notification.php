@@ -26,6 +26,10 @@ return [
         'TRAIL' => 'Trail orienteering',
     ],
 
+    'timing' => [
+        'heading' => 'Kdy e-mail poslat',
+    ],
+
     'all_emails' => [
         'toggle'       => 'Posílat na všechny moje e-maily',
         'addresses'    => 'Po zapnutí půjdou e-maily na: :emails',

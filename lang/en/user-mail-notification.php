@@ -26,6 +26,10 @@ return [
         'TRAIL' => 'Trail orienteering',
     ],
 
+    'timing' => [
+        'heading' => 'When to send the e-mail',
+    ],
+
     'all_emails' => [
         'toggle'       => 'Send to all my e-mail addresses',
         'addresses'    => 'When on, e-mails go to: :emails',

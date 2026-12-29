@@ -515,8 +515,35 @@ input[type='radio'].fi-radio-input:disabled {
     border-radius: 0.5rem;
 }
 
+/* No hairline between the header and the content, as in shadcn's Card. Without the line the full
+   gap looks too big, so the content keeps only half of its top padding (compact.css: 1rem,
+   compact sections 0.75rem). Aside sections are excluded: there the content container is the
+   card itself and keeps its full border. */
+.fi-section.fi-section-has-header:not(.fi-section-not-contained):not(.fi-aside) > .fi-section-content-ctn {
+    border-top-width: 0;
+}
+
+.fi-section.fi-section-has-header:not(.fi-section-not-contained):not(.fi-aside):not(.fi-divided)
+    > .fi-section-content-ctn
+    > .fi-section-content,
+.fi-section.fi-section-has-header:not(.fi-section-not-contained):not(.fi-aside).fi-divided
+    > .fi-section-content-ctn
+    > .fi-section-content
+    > :first-child {
+    padding-top: 0.5rem;
+}
+
+.fi-section.fi-section-has-header.fi-compact:not(.fi-section-not-contained):not(.fi-aside):not(.fi-divided)
+    > .fi-section-content-ctn
+    > .fi-section-content,
+.fi-section.fi-section-has-header.fi-compact:not(.fi-section-not-contained):not(.fi-aside).fi-divided
+    > .fi-section-content-ctn
+    > .fi-section-content
+    > :first-child {
+    padding-top: 0.375rem;
+}
+
 /* Hairlines inside cards follow the same border token. */
-.fi-section.fi-section-has-header:not(.fi-collapsed) > .fi-section-content-ctn,
 .fi-section:not(.fi-section-not-contained) > .fi-section-content-ctn > .fi-section-footer,
 .fi-ta-ctn .fi-ta-header,
 .fi-ta-ctn .fi-ta-header-toolbar {

@@ -107,6 +107,8 @@ and the rich-editor toolbar.
 - Control height is 2.25rem; focus is a 3px ring at 50 % accent; invalid is a red ring
 - Tailwind 4 moves the toggle thumb with the `translate` property, not `transform` — override
   `translate`, otherwise the thumb is shifted twice
+- Sections have no hairline between header and content (as shadcn's Card); the content keeps
+  only half of its top padding. Aside sections are excluded, their content container is the card itself
 - Not restyled (still Filament defaults):
   vertical tabs
 - The database-notifications slide-over (sidebar bell) is a modal too, but its list runs flush to the
