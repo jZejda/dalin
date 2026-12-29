@@ -1064,6 +1064,26 @@ input[type='radio'].fi-radio-input:disabled {
     padding: 0.375rem 0.75rem;
 }
 
+/* Rich hover content (notes, payment summary) is a shadcn HoverCard, not a tooltip: it sits on the
+   normal surface, because its markup brings its own light/dark text colours. The content opts in
+   with the .app-hover-card class on its root element. */
+.tippy-box:has(.app-hover-card),
+.tippy-box[data-theme~='light']:has(.app-hover-card) {
+    --tooltip-bg: #fff;
+    color: var(--color-gray-950);
+    border-radius: 0.5rem;
+    box-shadow:
+        0 0 0 1px var(--sh-border),
+        0 4px 6px -1px rgb(0 0 0 / 0.1),
+        0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+:root.dark .tippy-box:has(.app-hover-card),
+:root.dark .tippy-box[data-theme~='light']:has(.app-hover-card) {
+    --tooltip-bg: var(--color-gray-900);
+    color: var(--color-gray-50);
+}
+
 /* ==========================================================================
    Toggle buttons + button groups  (shadcn Toggle / ToggleGroup, outline)
    Filament renders them as `.fi-btn[aria-pressed]` (loose) or inside a

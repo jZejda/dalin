@@ -109,6 +109,9 @@ and the rich-editor toolbar.
   `translate`, otherwise the thumb is shifted twice
 - Sections have no hairline between header and content (as shadcn's Card); the content keeps
   only half of its top padding. Aside sections are excluded, their content container is the card itself
+- Tooltips are inverted (dark on light, light on dark), so they suit plain text only. HTML content with
+  its own `dark:` colours must have the `app-hover-card` class on its root element — it then gets the
+  normal surface (see `credit-notes-popover.blade.php`)
 - Not restyled (still Filament defaults):
   vertical tabs
 - The database-notifications slide-over (sidebar bell) is a modal too, but its list runs flush to the
