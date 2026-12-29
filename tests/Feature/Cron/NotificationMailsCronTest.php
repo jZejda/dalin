@@ -23,8 +23,12 @@ use App\Models\User;
 use App\Models\UserEntry;
 use App\Models\UserRaceProfile;
 use App\Models\UserSetting;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Mail\MailManager;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 beforeEach(function (): void {
     Mail::fake();
@@ -361,6 +365,30 @@ it('sends the pre-race summary to the account, not to the entered profile, unles
 
     expect(mailsTo(PreRaceSummaryMail::class, $user->email))->toBe(1)
         ->and(mailsTo(PreRaceSummaryMail::class, 'zavodnik@example.com'))->toBe(0);
+});
+
+it('sends the pre-race summary to the remaining addresses and users when one address is rejected', function (): void {
+    // The real mailer with the array transport, so that a rejected address throws as it does with SMTP
+    Mail::swap(new MailManager(app()));
+    config(['mail.default' => 'array']);
+
+    $delivered = [];
+    Event::listen(MessageSending::class, function (MessageSending $event) use (&$delivered): void {
+        $address = $event->message->getTo()[0]->getAddress();
+
+        if ($address === 'odmitnuta@example.com') {
+            throw new TransportException('550 mailbox unavailable');
+        }
+
+        $delivered[] = $address;
+    });
+
+    ['users' => [$first, $second]] = runNotificationSection(MailNotificationSection::PreRaceSummary, [
+        ['all' => true, 'profiles' => ['odmitnuta@example.com', 'deti@example.com']],
+        ['all' => false, 'profiles' => []],
+    ]);
+
+    expect($delivered)->toEqualCanonicalizing([$first->email, 'deti@example.com', $second->email]);
 });
 
 it('leaves inactive race profiles out', function (): void {

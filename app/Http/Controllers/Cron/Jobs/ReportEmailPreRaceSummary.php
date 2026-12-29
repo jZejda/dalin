@@ -14,6 +14,7 @@ use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class ReportEmailPreRaceSummary implements CommonCronJobs
 {
@@ -81,7 +82,15 @@ class ReportEmailPreRaceSummary implements CommonCronJobs
                     $contentKey = $event->id.':'.collect($entries)->pluck('id')->implode(',');
 
                     foreach ($notificationRecipients->claim($user, MailNotificationSection::PreRaceSummary, $contentKey) as $recipient) {
-                        Mail::to($recipient)->send(new PreRaceSummaryMail($event, collect($entries)));
+                        // Sent synchronously: one rejected address must not cost the others their mail
+                        try {
+                            Mail::to($recipient)->send(new PreRaceSummaryMail($event, collect($entries)));
+                        } catch (Throwable $e) {
+                            Log::channel('site')->warning('PreRaceSummary mail failed: '.$e->getMessage(), [
+                                'user_id' => $user->id,
+                                'sport_event_id' => $event->id,
+                            ]);
+                        }
                     }
 
                     Log::channel('site')->info('PreRaceSummary mail for user: ' . $user->email);
