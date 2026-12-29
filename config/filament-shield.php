@@ -192,6 +192,8 @@ return [
         'prefix' => 'view',
         'exclude' => [
             \Filament\Pages\Dashboard::class,
+            // Shares the permission of UserMailNotification
+            \App\Filament\Clusters\Other\Pages\UserPreferences::class,
         ],
     ],
 

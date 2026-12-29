@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Enums\MailNotificationSection;
 use App\Mail\NewPosts;
 use App\Models\Post;
 use App\Models\User;
 use App\Models\UserSetting;
+use App\Services\Mail\NotificationRecipients;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -38,6 +40,8 @@ class SendNewPostsEmailJob implements ShouldQueue
         $mailSettings = UserSetting::query()
             ->where('type', '=', UserSetting::TYPE_MAIL)
             ->get();
+
+        $notificationRecipients = new NotificationRecipients();
 
         foreach ($mailSettings as $mailSetting) {
             $postStatuses = self::subscribedPostStatuses($mailSetting, $now->hour);
@@ -72,7 +76,15 @@ class SendNewPostsEmailJob implements ShouldQueue
                 continue;
             }
 
-            Mail::to($user)->queue(new NewPosts($mailContent));
+            $recipients = $notificationRecipients->claim(
+                $user,
+                MailNotificationSection::News,
+                implode(',', $mailContent->modelKeys()),
+            );
+
+            foreach ($recipients as $recipient) {
+                Mail::to($recipient)->queue(new NewPosts($mailContent));
+            }
         }
     }
 

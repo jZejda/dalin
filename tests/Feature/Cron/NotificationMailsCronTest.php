@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\ContentFormat;
 use App\Enums\EntryStatus;
+use App\Enums\MailNotificationSection;
 use App\Enums\PostStatus;
 use App\Filament\Resources\Posts\Jobs\SendNewsMail;
 use App\Http\Controllers\Cron\Jobs\ReportEmailEventWeeklyEndsBySport;
@@ -239,4 +240,148 @@ it('matches a single-digit entry deadline trigger hour', function (): void {
     (new SendSportEventEntryEndingEmailJob())->handle();
 
     Mail::assertQueued(EventEntryEnds::class, fn (EventEntryEnds $mail): bool => $mail->hasTo($user->email));
+});
+
+/**
+ * Runs the sender of the given section for users subscribed to it.
+ *
+ * @param array<int, array{all: bool, profiles: list<string|null>}> $accounts
+ * @return array{class: class-string, users: list<User>}
+ */
+function runNotificationSection(MailNotificationSection $section, array $accounts): array
+{
+    // A fixed future day keeps demo data in the testing DB out of the way
+    Carbon::setTestNow(Carbon::parse('2031-03-04 08:00'));
+
+    $event = SportEvent::factory()->create([
+        'date' => now()->addDay()->toDateString(),
+        'entry_date_1' => now()->addDays(3)->setTime(12, 0),
+    ]);
+    $post = notificationPost('Pozvánka na oddílový závod', PostStatus::Public, User::factory()->create(['active' => false]));
+    $post->forceFill(['created_at' => now()->subHours(2)])->save();
+
+    $users = [];
+
+    foreach ($accounts as $account) {
+        $user = notificationUser([
+            'news' => ['0', '1'],
+            'news_time_trigger' => 8,
+            'sport' => [(string) $event->sport_id],
+            'sport_time_trigger' => 8,
+            'days_before_event_entry_ends' => 3,
+            'week_report_by_sport' => [(string) $event->sport_id],
+            'pre_race_summary_enabled' => true,
+            'pre_race_summary_days_before' => 1,
+            'pre_race_summary_time_trigger' => 8,
+            $section->value => $account['all'],
+        ]);
+        preRaceEntry($event, $user)->userRaceProfile?->update(['email' => $user->email]);
+
+        foreach ($account['profiles'] as $email) {
+            UserRaceProfile::factory()->create(['user_id' => $user->id, 'email' => $email]);
+        }
+
+        $users[] = $user;
+    }
+
+    match ($section) {
+        MailNotificationSection::News => (new SendNewPostsEmailJob())->handle(),
+        MailNotificationSection::EntryDeadline => (new SendSportEventEntryEndingEmailJob())->handle(),
+        MailNotificationSection::WeeklySummary => (new ReportEmailEventWeeklyEndsBySport())->run(),
+        MailNotificationSection::PreRaceSummary => (new ReportEmailPreRaceSummary())->run(),
+    };
+
+    return ['class' => match ($section) {
+        MailNotificationSection::News => NewPosts::class,
+        MailNotificationSection::EntryDeadline => EventEntryEnds::class,
+        MailNotificationSection::WeeklySummary => EventWeeklyEndsBySport::class,
+        MailNotificationSection::PreRaceSummary => PreRaceSummaryMail::class,
+    }, 'users' => $users];
+}
+
+/** How many mails of the class went to the address, sent and queued together. */
+function mailsTo(string $class, string $email): int
+{
+    $filter = fn (object $mail): bool => $mail->hasTo($email);
+
+    return Mail::sent($class, $filter)->count() + Mail::queued($class, $filter)->count();
+}
+
+it('mails each address of the user once when the section goes to all addresses', function (MailNotificationSection $section): void {
+    ['class' => $class, 'users' => [$user]] = runNotificationSection($section, [
+        ['all' => true, 'profiles' => ['deti@example.com', ' Deti@Example.com ', 'babicka@example.com', null, 'nemá']],
+    ]);
+
+    expect(mailsTo($class, $user->email))->toBe(1)
+        ->and(mailsTo($class, 'deti@example.com'))->toBe(1)
+        ->and(mailsTo($class, 'babicka@example.com'))->toBe(1)
+        ->and(Mail::sent($class)->count() + Mail::queued($class)->count())->toBe(3);
+})->with(MailNotificationSection::cases());
+
+it('mails only the account when the section does not go to all addresses', function (MailNotificationSection $section): void {
+    ['class' => $class, 'users' => [$user]] = runNotificationSection($section, [
+        ['all' => false, 'profiles' => ['deti@example.com']],
+    ]);
+
+    expect(mailsTo($class, $user->email))->toBe(1)
+        ->and(mailsTo($class, 'deti@example.com'))->toBe(0);
+})->with(MailNotificationSection::cases());
+
+it('mails an address shared by two accounts the same content only once', function (MailNotificationSection $section): void {
+    ['class' => $class, 'users' => $users] = runNotificationSection($section, [
+        ['all' => true, 'profiles' => ['deti@example.com']],
+        ['all' => true, 'profiles' => ['deti@example.com']],
+    ]);
+
+    expect(mailsTo($class, 'deti@example.com'))->toBe(1)
+        ->and(mailsTo($class, $users[0]->email))->toBe(1)
+        ->and(mailsTo($class, $users[1]->email))->toBe(1);
+})->with([
+    MailNotificationSection::News,
+    MailNotificationSection::EntryDeadline,
+    MailNotificationSection::WeeklySummary,
+]);
+
+it('sends an address shared by two accounts both pre-race summaries, as their entries differ', function (): void {
+    ['class' => $class] = runNotificationSection(MailNotificationSection::PreRaceSummary, [
+        ['all' => true, 'profiles' => ['deti@example.com']],
+        ['all' => true, 'profiles' => ['deti@example.com']],
+    ]);
+
+    expect(mailsTo($class, 'deti@example.com'))->toBe(2);
+});
+
+it('sends the pre-race summary to the account, not to the entered profile, unless all addresses are on', function (): void {
+    $this->travelTo(now()->setTime(17, 42));
+    $user = notificationUser(['pre_race_summary_enabled' => true, 'pre_race_summary_time_trigger' => 17]);
+    $event = SportEvent::factory()->create(['date' => now()->addDay()->toDateString()]);
+    preRaceEntry($event, $user)->userRaceProfile?->update(['email' => 'zavodnik@example.com']);
+
+    (new ReportEmailPreRaceSummary())->run();
+
+    expect(mailsTo(PreRaceSummaryMail::class, $user->email))->toBe(1)
+        ->and(mailsTo(PreRaceSummaryMail::class, 'zavodnik@example.com'))->toBe(0);
+});
+
+it('leaves inactive race profiles out', function (): void {
+    $user = notificationUser([MailNotificationSection::News->value => true]);
+    UserRaceProfile::factory()->inactive()->create(['user_id' => $user->id, 'email' => 'neaktivni@example.com']);
+
+    (new SendNewsMail(notificationPost('Novinka', PostStatus::Public, $user), 'Novinka', 2))->send();
+
+    expect(mailsTo(NewPost::class, $user->email))->toBe(1)
+        ->and(mailsTo(NewPost::class, 'neaktivni@example.com'))->toBe(0);
+});
+
+it('mails a manually sent post to the race profile addresses in the account locale', function (): void {
+    $user = notificationUser([MailNotificationSection::News->value => true]);
+    $user->update(['locale' => 'en']);
+    UserRaceProfile::factory()->count(2)->create(['user_id' => $user->id, 'email' => 'child@example.com']);
+
+    (new SendNewsMail(notificationPost('Club news', PostStatus::Public, $user), 'Club news', 2))->send();
+
+    $mails = Mail::queued(NewPost::class, fn (NewPost $mail): bool => $mail->hasTo('child@example.com'));
+
+    expect($mails)->toHaveCount(1)
+        ->and($mails->first()->locale)->toBe('en');
 });

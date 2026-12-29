@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Enums\MailNotificationSection;
 use App\Mail\EventEntryEnds;
 use App\Models\SportEvent;
 use App\Models\User;
 use App\Models\UserSetting;
+use App\Services\Mail\NotificationRecipients;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -39,6 +41,8 @@ class SendSportEventEntryEndingEmailJob implements ShouldQueue
                 && (int) $setting->options['sport_time_trigger'] === $hour);
 
         if ($mailNotifications->isNotEmpty()) {
+            $notificationRecipients = new NotificationRecipients();
+
             /** @var UserSetting $mailNotification */
             foreach ($mailNotifications as $mailNotification) {
                 $user = User::query()
@@ -63,7 +67,15 @@ class SendSportEventEntryEndingEmailJob implements ShouldQueue
                         ->get();
 
                     if ($mailContent->isNotEmpty()) {
-                        Mail::to($user)->queue(new EventEntryEnds($mailContent, $daysBefore));
+                        $recipients = $notificationRecipients->claim(
+                            $user,
+                            MailNotificationSection::EntryDeadline,
+                            $daysBefore.':'.implode(',', $mailContent->modelKeys()),
+                        );
+
+                        foreach ($recipients as $recipient) {
+                            Mail::to($recipient)->queue(new EventEntryEnds($mailContent, $daysBefore));
+                        }
                     }
                 }
             }

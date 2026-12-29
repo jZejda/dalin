@@ -157,12 +157,6 @@ parameters:
 			path: app/Filament/Clusters/Config/Resources/Users/Pages/CreateUser.php
 
 		-
-			message: '#^Access to an undefined property App\\Filament\\Clusters\\Other\\Pages\\UserMailNotification\:\:\$form\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Filament/Clusters/Other/Pages/UserMailNotification.php
-
-		-
 			message: '#^Cannot call method hasRole\(\) on App\\Models\\User\|null\.$#'
 			identifier: method.nonObject
 			count: 1

@@ -14,6 +14,19 @@ return [
     'navigation_label' => 'Uživatelská nastavení',
     'title'            => 'Uživatelská nastavení',
 
+    'mail_page' => [
+        'navigation_label' => 'E-mailové nastavení',
+        'title'            => 'E-mailové nastavení',
+    ],
+
+    'all_emails' => [
+        'heading'      => 'Kam e-maily z této sekce posílat',
+        'description'  => 'Vypnuto: e-maily přijdou jen na e-mail vašeho účtu. Zapnuto: přijdou i na e-maily všech aktivních závodních profilů, které spravujete. Na každou adresu přijde e-mail jen jednou, i když ji má vyplněnou více profilů.',
+        'toggle'       => 'Posílat na všechny moje e-maily',
+        'addresses'    => 'Po zapnutí půjdou e-maily na: :emails',
+        'only_account' => 'Zatím máte jen e-mail účtu (:email). Další adresy doplníte u svých závodních profilů.',
+    ],
+
     'breadcrumbs' => [
         'users'    => 'Uživatel',
         'settings' => 'Nastavení',
@@ -21,7 +34,6 @@ return [
 
     'tabs' => [
         'group_label'      => 'Tabs',
-        'mail_settings'    => 'E-mailové nastavení',
         'display_filters'  => 'Filtry zobrazení',
         'other'            => 'Ostatní',
         'api_key'          => 'API Klíč',
@@ -60,6 +72,7 @@ return [
     ],
 
     'form' => [
+        'submit'                       => 'Ulož uživatelská nastavení',
         'news'                         => 'Novinky',
         'news_option_public'           => 'Novinky veřejné',
         'news_option_members'          => 'Novinky členské sekce',
@@ -189,6 +202,11 @@ return [
         ],
         'copy_calendar_url_failed' => [
             'notification_body' => 'Adresu se nepodařilo zkopírovat do schránky.',
+        ],
+        'enable_all_emails' => [
+            'label'              => 'Zapnout všechny e-maily ve všech sekcích',
+            'notification_title' => 'Přepínače zapnuty',
+            'notification_body'  => 'Aby změna platila, nastavení ještě uložte.',
         ],
         'submit' => [
             'notification_title' => 'Nastavení uloženo',

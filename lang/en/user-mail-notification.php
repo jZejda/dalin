@@ -14,6 +14,19 @@ return [
     'navigation_label' => 'User settings',
     'title'            => 'User settings',
 
+    'mail_page' => [
+        'navigation_label' => 'E-mail settings',
+        'title'            => 'E-mail settings',
+    ],
+
+    'all_emails' => [
+        'heading'      => 'Where to send e-mails from this section',
+        'description'  => 'Off: e-mails arrive only at your account address. On: they also arrive at the addresses of all active race profiles you manage. Each address gets an e-mail only once, even when several profiles share it.',
+        'toggle'       => 'Send to all my e-mail addresses',
+        'addresses'    => 'When on, e-mails go to: :emails',
+        'only_account' => 'You only have the account address so far (:email). Add more addresses in your race profiles.',
+    ],
+
     'breadcrumbs' => [
         'users'    => 'User',
         'settings' => 'Settings',
@@ -21,7 +34,6 @@ return [
 
     'tabs' => [
         'group_label'      => 'Tabs',
-        'mail_settings'    => 'E-mail settings',
         'display_filters'  => 'Display filters',
         'other'            => 'Other',
         'api_key'          => 'API Key',
@@ -60,6 +72,7 @@ return [
     ],
 
     'form' => [
+        'submit'                       => 'Save user settings',
         'news'                         => 'News',
         'news_option_public'           => 'Public news',
         'news_option_members'          => 'Members section news',
@@ -189,6 +202,11 @@ return [
         ],
         'copy_calendar_url_failed' => [
             'notification_body' => 'The address could not be copied to the clipboard.',
+        ],
+        'enable_all_emails' => [
+            'label'              => 'Turn on all addresses in every section',
+            'notification_title' => 'Toggles turned on',
+            'notification_body'  => 'Save the settings for the change to take effect.',
         ],
         'submit' => [
             'notification_title' => 'Settings saved',

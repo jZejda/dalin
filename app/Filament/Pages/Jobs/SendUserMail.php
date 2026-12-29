@@ -8,12 +8,11 @@ use App\Mail\UserAppNotification;
 use App\Models\User;
 use App\Models\UserRaceProfile;
 use App\Services\Mail\MailRecipient;
+use App\Services\Mail\NotificationRecipients;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 
 final class SendUserMail
 {
@@ -69,9 +68,7 @@ final class SendUserMail
             $recipients = $recipients->concat($this->raceProfileRecipients());
         }
 
-        return $recipients
-            ->unique(fn (User|MailRecipient $recipient): string => Str::lower(trim($recipient->email)))
-            ->values();
+        return NotificationRecipients::unique($recipients);
     }
 
     /**
@@ -102,8 +99,7 @@ final class SendUserMail
     }
 
     /**
-     * Addresses of active race profiles belonging to active users. Profiles saved before the forms
-     * validated the address may hold an invalid one; it is skipped instead of ending up as a failed queue job.
+     * Valid addresses of active race profiles belonging to active users.
      *
      * @return Collection<int, MailRecipient>
      */
@@ -123,21 +119,15 @@ final class SendUserMail
         $recipients = [];
 
         foreach ($profiles as $profile) {
-            $email = trim((string) $profile->email);
+            $recipient = MailRecipient::fromRaceProfile($profile, $profile->user?->locale);
 
-            if (Validator::make(['email' => $email], ['email' => ['required', MailRecipient::EMAIL_RULE]])->fails()) {
-                Log::channel('site')->warning('E-mail Users notifikace: neplatná adresa v závodním profilu', [
-                    'user_race_profile_id' => $profile->id,
-                ]);
+            if ($recipient === null) {
+                NotificationRecipients::logInvalidAddress($profile);
 
                 continue;
             }
 
-            $recipients[] = new MailRecipient(
-                $email,
-                "{$profile->first_name} {$profile->last_name}",
-                $profile->user->locale ?? (string) config('app.locale'),
-            );
+            $recipients[] = $recipient;
         }
 
         return collect($recipients);

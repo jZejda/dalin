@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Cron\Jobs;
 
+use App\Enums\MailNotificationSection;
 use App\Mail\EventWeeklyEndsBySport;
 use App\Models\SportEvent;
 use App\Models\User;
+use App\Services\Mail\NotificationRecipients;
 use App\Shared\Helpers\AppHelper;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Collection;
@@ -22,6 +24,8 @@ class ReportEmailEventWeeklyEndsBySport implements CommonCronJobs
             ->where('active', '=', 1)
             ->get();
 
+        $notificationRecipients = new NotificationRecipients();
+
         /** @var User $user */
         foreach ($users as $user) {
             $sportIds = $user->getMailOptions()['week_report_by_sport'] ?? [];
@@ -32,9 +36,17 @@ class ReportEmailEventWeeklyEndsBySport implements CommonCronJobs
                 $eventThirdDateEnd = $this->eventsWithDeadlineThisWeek($sportIds, 'entry_date_3');
 
                 if ($eventFirstDateEnd->isNotEmpty() || $eventSecondDateEnd->isNotEmpty() || $eventThirdDateEnd->isNotEmpty()) {
+                    $contentKey = implode('|', [
+                        implode(',', $eventFirstDateEnd->modelKeys()),
+                        implode(',', $eventSecondDateEnd->modelKeys()),
+                        implode(',', $eventThirdDateEnd->modelKeys()),
+                    ]);
 
-                    Mail::to($user)
-                        ->queue(new EventWeeklyEndsBySport($eventFirstDateEnd, $eventSecondDateEnd, $eventThirdDateEnd));
+                    foreach ($notificationRecipients->claim($user, MailNotificationSection::WeeklySummary, $contentKey) as $recipient) {
+                        Mail::to($recipient)
+                            ->queue(new EventWeeklyEndsBySport($eventFirstDateEnd, $eventSecondDateEnd, $eventThirdDateEnd));
+                    }
+
                     Log::channel('site')->info('MailWeeklyUserEventSummary mail for user: '.$user->email.' - '.$user->name);
                 }
             }
