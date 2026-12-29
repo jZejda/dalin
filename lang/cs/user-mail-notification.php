@@ -19,9 +19,14 @@ return [
         'title'            => 'E-mailové nastavení',
     ],
 
+    'sport_names' => [
+        'OB'    => 'Orientační běh',
+        'LOB'   => 'Lyžařský orientační běh',
+        'MTBO'  => 'Orientace na horských kolech',
+        'TRAIL' => 'Trail orienteering',
+    ],
+
     'all_emails' => [
-        'heading'      => 'Kam e-maily z této sekce posílat',
-        'description'  => 'Vypnuto: e-maily přijdou jen na e-mail vašeho účtu. Zapnuto: přijdou i na e-maily všech aktivních závodních profilů, které spravujete. Na každou adresu přijde e-mail jen jednou, i když ji má vyplněnou více profilů.',
         'toggle'       => 'Posílat na všechny moje e-maily',
         'addresses'    => 'Po zapnutí půjdou e-maily na: :emails',
         'only_account' => 'Zatím máte jen e-mail účtu (:email). Další adresy doplníte u svých závodních profilů.',
@@ -73,15 +78,15 @@ return [
 
     'form' => [
         'submit'                       => 'Ulož uživatelská nastavení',
-        'news'                         => 'Novinky',
         'news_option_public'           => 'Novinky veřejné',
+        'news_option_public_helper'    => 'Články z webu klubu, které vidí každý návštěvník.',
         'news_option_members'          => 'Novinky členské sekce',
+        'news_option_members_helper'   => 'Interní články jen pro přihlášené členy klubu.',
         'news_time_trigger'            => 'Přibližná hodina upozornění',
-        'sport'                        => 'Sport',
         'sport_time_trigger'           => 'Přibližná hodina upozornění',
         'days_before_event_entry_ends' => 'Dnů před ukončením přihlášek',
-        'week_report_by_sport'         => 'Sport',
         'pre_race_summary_enabled'     => 'Souhrn před závodem',
+        'pre_race_summary_enabled_helper' => 'Informace o závodě a startovní časy přihlášených závodníků, které spravujete.',
         'pre_race_summary_days_before' => 'Dnů před závodem',
         'pre_race_summary_time_trigger' => 'Přibližná hodina odeslání',
         'event_filters'                => 'Uživatelské filtry listu závodů a událostí.',

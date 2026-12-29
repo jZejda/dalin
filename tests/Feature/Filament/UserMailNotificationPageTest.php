@@ -54,8 +54,8 @@ it('loads the stored lists into toggles and saves them back in the same format',
 
     if ($sports->count() < 2) {
         $sports = collect([
-            SportList::query()->create(['short_name' => 'OB', 'long_name' => 'Orientační běh'])->id,
-            SportList::query()->create(['short_name' => 'LOB', 'long_name' => 'Lyžařský orientační běh'])->id,
+            SportList::query()->create(['short_name' => 'OB'])->id,
+            SportList::query()->create(['short_name' => 'LOB'])->id,
         ]);
     }
 
@@ -126,4 +126,16 @@ it('shows which addresses the e-mails will go to', function (): void {
 
     Livewire::test(UserMailNotification::class)
         ->assertSee(__('user-mail-notification.all_emails.addresses', ['emails' => $user->email.', deti@example.com']));
+});
+
+it('describes the choices and names a known sport in full', function (): void {
+    actingAsSuperAdmin();
+    SportList::query()->firstOrCreate(['short_name' => 'OB']);
+    SportList::query()->create(['short_name' => 'XYZ']);
+
+    Livewire::test(UserMailNotification::class)
+        ->assertSee(__('user-mail-notification.form.news_option_public_helper'))
+        ->assertSee(__('user-mail-notification.sport_names.OB'))
+        ->assertSee('XYZ')
+        ->assertDontSee('user-mail-notification.sport_names');
 });

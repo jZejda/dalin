@@ -19,9 +19,11 @@ use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Html;
 use Filament\Schemas\Components\Section;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Lang;
 
 class UserMailNotification extends Page implements HasForms
 {
@@ -154,59 +156,79 @@ class UserMailNotification extends Page implements HasForms
     protected function getFormSchema(): array
     {
         return [
-            Section::make(__('user-mail-notification.sections.news.heading'))
-                ->description(__('user-mail-notification.sections.news.description'))
-                ->columns(2)
-                ->schema([
-                    self::toggleRow('news', __('user-mail-notification.form.news'), self::newsOptions()),
-                    self::hourInput('news_time_trigger'),
-                    $this->allEmailsBlock(MailNotificationSection::News),
-                ]),
-            Section::make(__('user-mail-notification.sections.entry_deadline.heading'))
-                ->description(__('user-mail-notification.sections.entry_deadline.description'))
-                ->columns(2)
-                ->schema([
-                    self::toggleRow('sport', __('user-mail-notification.form.sport'), self::sportOptions()),
-                    self::hourInput('sport_time_trigger'),
-                    self::daysInput('days_before_event_entry_ends', 4),
-                    $this->allEmailsBlock(MailNotificationSection::EntryDeadline),
-                ]),
-            Section::make(__('user-mail-notification.sections.weekly_summary.heading'))
-                ->description(__('user-mail-notification.sections.weekly_summary.description'))
-                ->columns(2)
-                ->schema([
-                    self::toggleRow('week_report_by_sport', __('user-mail-notification.form.week_report_by_sport'), self::sportOptions()),
-                    $this->allEmailsBlock(MailNotificationSection::WeeklySummary),
-                ]),
-            Section::make(__('user-mail-notification.sections.other_mails.heading'))
-                ->description(__('user-mail-notification.sections.other_mails.description'))
-                ->columns(2)
-                ->schema([
-                    Toggle::make('pre_race_summary_enabled')
-                        ->label(__('user-mail-notification.form.pre_race_summary_enabled'))
-                        ->columnSpanFull(),
-                    self::daysInput('pre_race_summary_days_before', 1),
-                    self::hourInput('pre_race_summary_time_trigger'),
-                    $this->allEmailsBlock(MailNotificationSection::PreRaceSummary),
-                ]),
+            $this->notificationSection('news', MailNotificationSection::News, [
+                Toggle::make('news.0')
+                    ->label(__('user-mail-notification.form.news_option_public'))
+                    ->helperText(__('user-mail-notification.form.news_option_public_helper')),
+                Toggle::make('news.1')
+                    ->label(__('user-mail-notification.form.news_option_members'))
+                    ->helperText(__('user-mail-notification.form.news_option_members_helper')),
+            ], [
+                self::hourInput('news_time_trigger'),
+            ]),
+            $this->notificationSection('entry_deadline', MailNotificationSection::EntryDeadline, self::sportToggles('sport'), [
+                self::hourInput('sport_time_trigger'),
+                self::daysInput('days_before_event_entry_ends', 4),
+            ]),
+            $this->notificationSection('weekly_summary', MailNotificationSection::WeeklySummary, self::sportToggles('week_report_by_sport')),
+            $this->notificationSection('other_mails', MailNotificationSection::PreRaceSummary, [
+                Toggle::make('pre_race_summary_enabled')
+                    ->label(__('user-mail-notification.form.pre_race_summary_enabled'))
+                    ->helperText(__('user-mail-notification.form.pre_race_summary_enabled_helper')),
+            ], [
+                self::hourInput('pre_race_summary_time_trigger'),
+                self::daysInput('pre_race_summary_days_before', 1),
+            ]),
         ];
     }
 
     /**
-     * @param array<int|string, string> $options
+     * Toggles below each other, the "all addresses" one split off by a line; the timing inputs go to the side.
+     *
+     * @param string $key key of the section texts in the lang file
+     * @param list<Toggle> $toggles
+     * @param list<TextInput> $inputs
      */
-    private static function toggleRow(string $name, string $label, array $options): Fieldset
+    private function notificationSection(string $key, MailNotificationSection $section, array $toggles, array $inputs = []): Section
+    {
+        $schema = [
+            Group::make([
+                ...$toggles,
+                Html::make('<hr class="border-gray-200 dark:border-white/10">'),
+                $this->allEmailsToggle($section),
+            ])->columnSpan(['default' => 1, 'lg' => $inputs === [] ? 3 : 2]),
+        ];
+
+        if ($inputs !== []) {
+            $schema[] = Group::make($inputs);
+        }
+
+        return Section::make(__("user-mail-notification.sections.{$key}.heading"))
+            ->description(__("user-mail-notification.sections.{$key}.description"))
+            ->columns(['default' => 1, 'lg' => 3])
+            ->schema($schema);
+    }
+
+    /**
+     * @return list<Toggle>
+     */
+    private static function sportToggles(string $name): array
     {
         $toggles = [];
 
-        foreach ($options as $key => $optionLabel) {
-            $toggles[] = Toggle::make($name.'.'.$key)->label($optionLabel);
+        foreach (self::sportOptions() as $id => $shortName) {
+            $toggle = Toggle::make($name.'.'.$id)->label($shortName);
+            $fullNameKey = 'user-mail-notification.sport_names.'.$shortName;
+
+            // A sport added by the club has no translated full name
+            if (Lang::has($fullNameKey)) {
+                $toggle->helperText(__($fullNameKey));
+            }
+
+            $toggles[] = $toggle;
         }
 
-        return Fieldset::make($label)
-            ->columns(['default' => 2, 'md' => 4, 'lg' => 4])
-            ->columnSpanFull()
-            ->schema($toggles);
+        return $toggles;
     }
 
     private static function hourInput(string $name): TextInput
@@ -229,22 +251,11 @@ class UserMailNotification extends Page implements HasForms
             ->default($default);
     }
 
-    /**
-     * Visually separated block deciding whether the section also goes to the race profile addresses.
-     */
-    private function allEmailsBlock(MailNotificationSection $section): Section
+    private function allEmailsToggle(MailNotificationSection $section): Toggle
     {
-        return Section::make(__('user-mail-notification.all_emails.heading'))
-            ->description(__('user-mail-notification.all_emails.description'))
-            ->icon(LucideIcon::Mails)
-            ->compact()
-            ->secondary()
-            ->columnSpanFull()
-            ->schema([
-                Toggle::make($section->value)
-                    ->label(__('user-mail-notification.all_emails.toggle'))
-                    ->helperText(fn (): string => $this->addressesHint()),
-            ]);
+        return Toggle::make($section->value)
+            ->label(__('user-mail-notification.all_emails.toggle'))
+            ->helperText(fn (): string => $this->addressesHint());
     }
 
     private function addressesHint(): string

@@ -19,9 +19,14 @@ return [
         'title'            => 'E-mail settings',
     ],
 
+    'sport_names' => [
+        'OB'    => 'Foot orienteering',
+        'LOB'   => 'Ski orienteering',
+        'MTBO'  => 'Mountain bike orienteering',
+        'TRAIL' => 'Trail orienteering',
+    ],
+
     'all_emails' => [
-        'heading'      => 'Where to send e-mails from this section',
-        'description'  => 'Off: e-mails arrive only at your account address. On: they also arrive at the addresses of all active race profiles you manage. Each address gets an e-mail only once, even when several profiles share it.',
         'toggle'       => 'Send to all my e-mail addresses',
         'addresses'    => 'When on, e-mails go to: :emails',
         'only_account' => 'You only have the account address so far (:email). Add more addresses in your race profiles.',
@@ -73,15 +78,15 @@ return [
 
     'form' => [
         'submit'                       => 'Save user settings',
-        'news'                         => 'News',
         'news_option_public'           => 'Public news',
+        'news_option_public_helper'    => 'Articles on the club website that every visitor can see.',
         'news_option_members'          => 'Members section news',
+        'news_option_members_helper'   => 'Internal articles for signed-in club members only.',
         'news_time_trigger'            => 'Approximate notification hour',
-        'sport'                        => 'Sport',
         'sport_time_trigger'           => 'Approximate notification hour',
         'days_before_event_entry_ends' => 'Days before entry deadline',
-        'week_report_by_sport'         => 'Sport',
         'pre_race_summary_enabled'     => 'Pre-race summary',
+        'pre_race_summary_enabled_helper' => 'Race information and start times of the entered racers you manage.',
         'pre_race_summary_days_before' => 'Days before the race',
         'pre_race_summary_time_trigger' => 'Approximate sending hour',
         'event_filters'                => 'User filters for the race and event list.',
