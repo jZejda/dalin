@@ -11,6 +11,7 @@ use App\Enums\VehicleType;
 use App\Models\SportEvent;
 use App\Models\TransportOffer;
 use App\Models\TransportRequest;
+use App\Models\TransportSelfArrangement;
 use App\Models\User;
 use App\Models\UserRaceProfile;
 use App\Models\Vehicle;
@@ -102,6 +103,20 @@ class DemoTransportSeeder extends Seeder
             ->get();
         foreach ($entered as $raceProfile) {
             $this->request($offerA, $raceProfile->user, TransportRequestStatus::Approved, 1, 'Domluveno na tréninku.', raceProfile: $raceProfile, addedBy: $driverA);
+        }
+
+        // Racers travelling on their own, one of them only on the way there
+        $travellingAlone = app(TransportRequestService::class)
+            ->availablePassengers($event0->id, TransportDirection::Both)
+            ->where('user_id', '!=', $passengerB->id)
+            ->take(2)
+            ->get();
+        foreach ($travellingAlone as $index => $raceProfile) {
+            TransportSelfArrangement::factory()->create([
+                'sport_event_id' => $event0->id,
+                'user_race_profile_id' => $raceProfile->id,
+                'direction' => $index === 0 ? TransportDirection::Both : TransportDirection::There,
+            ]);
         }
 
         // Club only event: club van offered by an event master, member demo asks for a seat

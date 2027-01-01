@@ -72,8 +72,54 @@ return [
     'added_by' => 'Added by: :name',
     'crew_changed_meanwhile' => 'The change could not be saved',
     'crew_changed_meanwhile_body' => 'The cars have been changed in the meantime. Check the seats and try again.',
+    'driver_racer' => 'Who is driving',
+    'driver_racer_placeholder' => 'Nobody from the entered racers',
+    'driver_racer_helper' => 'The overview will show that they have transport arranged.',
+
+    'overview' => [
+        'heading' => 'Who has transport',
+        'racer' => 'Racer',
+        'there' => 'There',
+        'back' => 'Back',
+        'only_missing' => 'Only those still without transport',
+        'total' => 'Entered: :count',
+        'in_car' => 'In a car: :count',
+        'own' => 'Own transport: :count',
+        'pending' => 'Waiting for the driver: :count',
+        'missing' => 'Without transport: :count',
+        'without_entry_heading' => 'They have a seat in a car but are no longer entered in the race',
+        'without_entry_seat' => ':name – driven by :driver',
+    ],
+
+    'coverage_enum' => [
+        'driver' => 'Driving',
+        'seat' => 'In a car',
+        'own' => 'Own transport',
+        'pending' => 'Waiting for the driver',
+        'missing' => 'Without transport',
+    ],
 
     'actions' => [
+        'assign_to_car' => [
+            'label' => 'Add to a car',
+            'modal_heading' => ':name – add to a car',
+            'car' => 'Car',
+            'car_helper' => 'Only cars with a free seat for the chosen direction.',
+        ],
+
+        'mark_own' => [
+            'label' => 'Own transport',
+            'modal_heading' => 'Travelling on their own?',
+            'modal_description' => 'The overview will show that no seat in a car is needed.',
+            'modal_submit' => 'Save',
+            'notification_title' => 'Own transport saved',
+        ],
+
+        'unmark_own' => [
+            'label' => 'Cancel own transport',
+            'notification_title' => 'Own transport cancelled',
+        ],
+
         'add_passengers' => [
             'label' => 'Add passengers',
             'modal_heading' => 'Add passengers to the car',

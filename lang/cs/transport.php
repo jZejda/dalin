@@ -72,8 +72,54 @@ return [
     'added_by' => 'Zapsal(a): :name',
     'crew_changed_meanwhile' => 'Změnu se nepodařilo uložit',
     'crew_changed_meanwhile_body' => 'Obsazení aut se mezitím změnilo. Zkontroluj ho a zkus to znovu.',
+    'driver_racer' => 'Kdo řídí',
+    'driver_racer_placeholder' => 'Nikdo z přihlášených',
+    'driver_racer_helper' => 'V přehledu bude vidět, že má dopravu zajištěnou.',
+
+    'overview' => [
+        'heading' => 'Kdo má dopravu',
+        'racer' => 'Závodník',
+        'there' => 'Tam',
+        'back' => 'Zpět',
+        'only_missing' => 'Jen ti, kdo ještě nemají dopravu',
+        'total' => 'Přihlášeno: :count',
+        'in_car' => 'V autě: :count',
+        'own' => 'Vlastní doprava: :count',
+        'pending' => 'Čeká na řidiče: :count',
+        'missing' => 'Bez dopravy: :count',
+        'without_entry_heading' => 'Mají místo v autě, ale na závod už přihlášení nejsou',
+        'without_entry_seat' => ':name – veze :driver',
+    ],
+
+    'coverage_enum' => [
+        'driver' => 'Řídí',
+        'seat' => 'V autě',
+        'own' => 'Vlastní doprava',
+        'pending' => 'Čeká na řidiče',
+        'missing' => 'Bez dopravy',
+    ],
 
     'actions' => [
+        'assign_to_car' => [
+            'label' => 'Přidat do auta',
+            'modal_heading' => ':name – přidat do auta',
+            'car' => 'Auto',
+            'car_helper' => 'Jen auta s volným místem pro zvolený směr.',
+        ],
+
+        'mark_own' => [
+            'label' => 'Vlastní doprava',
+            'modal_heading' => 'Jede po vlastní ose?',
+            'modal_description' => 'V přehledu bude vidět, že místo v autě nepotřebuje.',
+            'modal_submit' => 'Uložit',
+            'notification_title' => 'Vlastní doprava uložena',
+        ],
+
+        'unmark_own' => [
+            'label' => 'Zrušit vlastní dopravu',
+            'notification_title' => 'Vlastní doprava zrušena',
+        ],
+
         'add_passengers' => [
             'label' => 'Přidat spolujezdce',
             'modal_heading' => 'Přidat spolujezdce do auta',
