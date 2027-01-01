@@ -25,7 +25,7 @@
     <div class="inline-block" {{ $attributes }}>
         {{-- Hover content: Filament's x-tooltip (Tippy) handles hover/focus, placement, flipping and cleanup. --}}
         <template x-ref="panel">
-            <div class="max-h-[min(24rem,70vh)] w-[min(26rem,calc(100vw-3rem))] overflow-y-auto p-1 text-left text-sm">
+            <div class="app-hover-card max-h-[min(24rem,70vh)] w-[min(26rem,calc(100vw-3rem))] overflow-y-auto p-1 text-left text-sm">
                 <div class="space-y-3">
                     @foreach ($groups as $group)
                         @php($author = $group['author'])

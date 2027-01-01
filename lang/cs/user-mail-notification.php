@@ -14,6 +14,28 @@ return [
     'navigation_label' => 'Uživatelská nastavení',
     'title'            => 'Uživatelská nastavení',
 
+    'mail_page' => [
+        'navigation_label' => 'E-mailové nastavení',
+        'title'            => 'E-mailové nastavení',
+    ],
+
+    'sport_names' => [
+        'OB'    => 'Orientační běh',
+        'LOB'   => 'Lyžařský orientační běh',
+        'MTBO'  => 'Orientace na horských kolech',
+        'TRAIL' => 'Trail orienteering',
+    ],
+
+    'timing' => [
+        'heading' => 'Kdy e-mail poslat',
+    ],
+
+    'all_emails' => [
+        'toggle'       => 'Posílat na všechny moje e-maily',
+        'addresses'    => 'Po zapnutí půjdou e-maily na: :emails',
+        'only_account' => 'Zatím máte jen e-mail účtu (:email). Další adresy doplníte u svých závodních profilů.',
+    ],
+
     'breadcrumbs' => [
         'users'    => 'Uživatel',
         'settings' => 'Nastavení',
@@ -21,7 +43,6 @@ return [
 
     'tabs' => [
         'group_label'      => 'Tabs',
-        'mail_settings'    => 'E-mailové nastavení',
         'display_filters'  => 'Filtry zobrazení',
         'other'            => 'Ostatní',
         'api_key'          => 'API Klíč',
@@ -60,15 +81,16 @@ return [
     ],
 
     'form' => [
-        'news'                         => 'Novinky',
+        'submit'                       => 'Ulož uživatelská nastavení',
         'news_option_public'           => 'Novinky veřejné',
+        'news_option_public_helper'    => 'Články z webu klubu, které vidí každý návštěvník.',
         'news_option_members'          => 'Novinky členské sekce',
+        'news_option_members_helper'   => 'Interní články jen pro přihlášené členy klubu.',
         'news_time_trigger'            => 'Přibližná hodina upozornění',
-        'sport'                        => 'Sport',
         'sport_time_trigger'           => 'Přibližná hodina upozornění',
         'days_before_event_entry_ends' => 'Dnů před ukončením přihlášek',
-        'week_report_by_sport'         => 'Sport',
         'pre_race_summary_enabled'     => 'Souhrn před závodem',
+        'pre_race_summary_enabled_helper' => 'Informace o závodě a startovní časy přihlášených závodníků, které spravujete.',
         'pre_race_summary_days_before' => 'Dnů před závodem',
         'pre_race_summary_time_trigger' => 'Přibližná hodina odeslání',
         'event_filters'                => 'Uživatelské filtry listu závodů a událostí.',
@@ -189,6 +211,11 @@ return [
         ],
         'copy_calendar_url_failed' => [
             'notification_body' => 'Adresu se nepodařilo zkopírovat do schránky.',
+        ],
+        'enable_all_emails' => [
+            'label'              => 'Zapnout všechny e-maily ve všech sekcích',
+            'notification_title' => 'Přepínače zapnuty',
+            'notification_body'  => 'Aby změna platila, nastavení ještě uložte.',
         ],
         'submit' => [
             'notification_title' => 'Nastavení uloženo',

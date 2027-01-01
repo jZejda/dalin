@@ -29,7 +29,8 @@ test('stored news digest hour is loaded into the form', function () {
 
 test('news digest hour is saved with the mail settings', function () {
     Livewire::test(UserMailNotification::class)
-        ->set('news', ['0', '1'])
+        ->set('news.0', true)
+        ->set('news.1', true)
         ->set('news_time_trigger', 6)
         ->call('submit')
         ->assertHasNoErrors();

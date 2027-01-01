@@ -12,7 +12,8 @@ package-lock.json
 # Spatie Media Library temp files (image conversions)
 /storage/media-library/
 
-/bootstrap/cache
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
 
 # Environment files
 .env

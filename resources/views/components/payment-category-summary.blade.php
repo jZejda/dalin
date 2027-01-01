@@ -20,7 +20,7 @@
     };
 @endphp
 
-<div class="min-w-60 space-y-2.5 py-1.5 text-left text-sm">
+<div class="app-hover-card min-w-60 space-y-2.5 py-1.5 text-left text-sm">
     <div class="pb-1 text-xs font-medium text-gray-500 dark:text-gray-400">{{ __('user-credit.payment_summary.heading') }}</div>
 
     @foreach ($rows as $row)

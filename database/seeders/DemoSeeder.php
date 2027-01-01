@@ -12,6 +12,7 @@ use Database\Seeders\Demo\DemoClubsSeeder;
 use Database\Seeders\Demo\DemoBankTransactionSeeder;
 use Database\Seeders\Demo\DemoContentSeeder;
 use Database\Seeders\Demo\DemoMailLogSeeder;
+use Database\Seeders\Demo\DemoMailNotificationSeeder;
 use Database\Seeders\Demo\DemoMarketplaceSeeder;
 use Database\Seeders\Demo\DemoPostSeeder;
 use Database\Seeders\Demo\DemoRelaySeeder;
@@ -91,6 +92,7 @@ class DemoSeeder extends Seeder
             DemoUsersSeeder::class,
             DemoSportEventSeeder::class,
             DemoUserRaceProfileSeeder::class,
+            DemoMailNotificationSeeder::class,
             DemoBankAccountSeeder::class,
             DemoBankTransactionSeeder::class,
             DemoUserEntrySeeder::class,

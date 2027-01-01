@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use App\Filament\Clusters\Other\Pages\UserMailNotification;
+use App\Filament\Clusters\Other\Pages\UserPreferences;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -17,19 +17,19 @@ test('unauthenticated user is redirected from user settings', function () {
 });
 
 test('authenticated user can access user settings page', function () {
-    Livewire::test(UserMailNotification::class)
+    Livewire::test(UserPreferences::class)
         ->assertStatus(200);
 });
 
 test('user without token has has_calendar_token set to false', function () {
     expect($this->user->calendar_token)->toBeNull();
 
-    Livewire::test(UserMailNotification::class)
+    Livewire::test(UserPreferences::class)
         ->assertSet('has_calendar_token', false);
 });
 
 test('generate calendar token stores hash in database', function () {
-    Livewire::test(UserMailNotification::class)
+    Livewire::test(UserPreferences::class)
         ->call('generateCalendarToken')
         ->assertSet('has_calendar_token', true);
 
@@ -37,12 +37,12 @@ test('generate calendar token stores hash in database', function () {
 });
 
 test('regenerate calendar token changes hash in database', function () {
-    Livewire::test(UserMailNotification::class)
+    Livewire::test(UserPreferences::class)
         ->call('generateCalendarToken');
 
     $originalHash = $this->user->fresh()->calendar_token;
 
-    Livewire::test(UserMailNotification::class)
+    Livewire::test(UserPreferences::class)
         ->call('regenerateCalendarToken')
         ->assertSet('has_calendar_token', true);
 
@@ -53,12 +53,12 @@ test('regenerate calendar token changes hash in database', function () {
 });
 
 test('revoke calendar token removes hash from database', function () {
-    Livewire::test(UserMailNotification::class)
+    Livewire::test(UserPreferences::class)
         ->call('generateCalendarToken');
 
     expect($this->user->fresh()->calendar_token)->not->toBeNull();
 
-    Livewire::test(UserMailNotification::class)
+    Livewire::test(UserPreferences::class)
         ->call('revokeCalendarToken')
         ->assertSet('has_calendar_token', false)
         ->assertSet('calendar_token', null);
@@ -70,7 +70,7 @@ test('user with existing token sees calendar_token set on fresh page load', func
     $this->user->calendar_token = bin2hex(random_bytes(32));
     $this->user->save();
 
-    Livewire::test(UserMailNotification::class)
+    Livewire::test(UserPreferences::class)
         ->assertSet('has_calendar_token', true)
         ->assertSet('calendar_token', $this->user->calendar_token);
 });
@@ -79,7 +79,7 @@ test('private feeds and token buttons are shown once a token exists', function (
     $this->user->calendar_token = 'abc123';
     $this->user->save();
 
-    Livewire::test(UserMailNotification::class)
+    Livewire::test(UserPreferences::class)
         ->assertSee(url('/api/feed/kalendar/zavody/me') . '/abc123')
         ->assertSeeHtml('wire:click="regenerateCalendarToken"')
         ->assertSeeHtml('wire:click="revokeCalendarToken"')
@@ -87,7 +87,7 @@ test('private feeds and token buttons are shown once a token exists', function (
 });
 
 test('api key buttons follow the state of the key', function () {
-    Livewire::test(UserMailNotification::class)
+    Livewire::test(UserPreferences::class)
         ->assertSeeHtml('wire:click="generateApiKey"')
         ->call('generateApiKey')
         ->assertDontSeeHtml('wire:click="generateApiKey"')

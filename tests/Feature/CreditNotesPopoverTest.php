@@ -33,6 +33,7 @@ it('renders non-internal notes grouped by author and hides internal ones', funct
 
     expect($html)
         ->toContain('Od Boba')
+        ->toContain('app-hover-card') // opts out of the inverted tooltip colours in shadcn.css
         ->not->toContain('INTERNAL-ORIS')
         ->not->toContain('<b>x</b>')
         ->and(substr_count($html, 'Alice Nováková'))->toBe(1)

@@ -14,6 +14,28 @@ return [
     'navigation_label' => 'User settings',
     'title'            => 'User settings',
 
+    'mail_page' => [
+        'navigation_label' => 'E-mail settings',
+        'title'            => 'E-mail settings',
+    ],
+
+    'sport_names' => [
+        'OB'    => 'Foot orienteering',
+        'LOB'   => 'Ski orienteering',
+        'MTBO'  => 'Mountain bike orienteering',
+        'TRAIL' => 'Trail orienteering',
+    ],
+
+    'timing' => [
+        'heading' => 'When to send the e-mail',
+    ],
+
+    'all_emails' => [
+        'toggle'       => 'Send to all my e-mail addresses',
+        'addresses'    => 'When on, e-mails go to: :emails',
+        'only_account' => 'You only have the account address so far (:email). Add more addresses in your race profiles.',
+    ],
+
     'breadcrumbs' => [
         'users'    => 'User',
         'settings' => 'Settings',
@@ -21,7 +43,6 @@ return [
 
     'tabs' => [
         'group_label'      => 'Tabs',
-        'mail_settings'    => 'E-mail settings',
         'display_filters'  => 'Display filters',
         'other'            => 'Other',
         'api_key'          => 'API Key',
@@ -60,15 +81,16 @@ return [
     ],
 
     'form' => [
-        'news'                         => 'News',
+        'submit'                       => 'Save user settings',
         'news_option_public'           => 'Public news',
+        'news_option_public_helper'    => 'Articles on the club website that every visitor can see.',
         'news_option_members'          => 'Members section news',
+        'news_option_members_helper'   => 'Internal articles for signed-in club members only.',
         'news_time_trigger'            => 'Approximate notification hour',
-        'sport'                        => 'Sport',
         'sport_time_trigger'           => 'Approximate notification hour',
         'days_before_event_entry_ends' => 'Days before entry deadline',
-        'week_report_by_sport'         => 'Sport',
         'pre_race_summary_enabled'     => 'Pre-race summary',
+        'pre_race_summary_enabled_helper' => 'Race information and start times of the entered racers you manage.',
         'pre_race_summary_days_before' => 'Days before the race',
         'pre_race_summary_time_trigger' => 'Approximate sending hour',
         'event_filters'                => 'User filters for the race and event list.',
@@ -189,6 +211,11 @@ return [
         ],
         'copy_calendar_url_failed' => [
             'notification_body' => 'The address could not be copied to the clipboard.',
+        ],
+        'enable_all_emails' => [
+            'label'              => 'Turn on all addresses in every section',
+            'notification_title' => 'Toggles turned on',
+            'notification_body'  => 'Save the settings for the change to take effect.',
         ],
         'submit' => [
             'notification_title' => 'Settings saved',

@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Cron\Jobs;
 
 use App\Enums\EntryStatus;
+use App\Enums\MailNotificationSection;
 use App\Mail\PreRaceSummaryMail;
 use App\Models\SportEvent;
 use App\Models\UserEntry;
+use App\Services\Mail\NotificationRecipients;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class ReportEmailPreRaceSummary implements CommonCronJobs
 {
@@ -19,6 +22,8 @@ class ReportEmailPreRaceSummary implements CommonCronJobs
 
     public function run(): void
     {
+        $notificationRecipients = new NotificationRecipients();
+
         for ($daysBefore = 1; $daysBefore <= self::MAX_DAYS_BEFORE; $daysBefore++) {
             $targetDate = now()->addDays($daysBefore)->toDateString();
 
@@ -74,10 +79,20 @@ class ReportEmailPreRaceSummary implements CommonCronJobs
                         continue;
                     }
 
-                    $profile = $firstEntry->userRaceProfile;
-                    $emailTo = ($profile !== null && $profile->email !== null) ? $profile->email : $user->email;
+                    $contentKey = $event->id.':'.collect($entries)->pluck('id')->implode(',');
 
-                    Mail::to($emailTo)->send(new PreRaceSummaryMail($event, collect($entries)));
+                    foreach ($notificationRecipients->claim($user, MailNotificationSection::PreRaceSummary, $contentKey) as $recipient) {
+                        // Sent synchronously: one rejected address must not cost the others their mail
+                        try {
+                            Mail::to($recipient)->send(new PreRaceSummaryMail($event, collect($entries)));
+                        } catch (Throwable $e) {
+                            Log::channel('site')->warning('PreRaceSummary mail failed: '.$e->getMessage(), [
+                                'user_id' => $user->id,
+                                'sport_event_id' => $event->id,
+                            ]);
+                        }
+                    }
+
                     Log::channel('site')->info('PreRaceSummary mail for user: ' . $user->email);
                 }
             }
