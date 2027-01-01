@@ -14,6 +14,7 @@ use App\Models\TransportRequest;
 use App\Models\User;
 use App\Models\UserRaceProfile;
 use App\Models\Vehicle;
+use App\Services\Transport\TransportOverview;
 use App\Services\TransportRequestService;
 use CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon;
 use Filament\Actions\Action;
@@ -412,7 +413,8 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
                 $data['sport_event_id'] = $this->sportEvent->id;
 
                 return $data;
-            });
+            })
+            ->after(fn () => $this->dispatch('transport-requests-changed'));
     }
 
     /**
@@ -425,6 +427,17 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
         $defaultVehicle = $this->defaultVehicle();
 
         return [
+            Select::make('driver_race_profile_id')
+                ->label(__('transport.driver_racer'))
+                ->options(fn (?TransportOffer $record): array => $this->driverOptions($record))
+                ->default(function (): ?int {
+                    $options = $this->driverOptions(null);
+
+                    return count($options) === 1 ? array_key_first($options) : null;
+                })
+                ->visible(fn (?TransportOffer $record): bool => $this->driverOptions($record) !== [])
+                ->placeholder(__('transport.driver_racer_placeholder'))
+                ->helperText(__('transport.driver_racer_helper')),
             Select::make('vehicle_id')
                 ->label(__('transport.vehicle'))
                 ->options($this->vehicleOptions())
@@ -465,6 +478,18 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
                 ->suffix(__('transport.contribution_suffix'))
                 ->helperText(__('transport.contribution_helper')),
         ];
+    }
+
+    /**
+     * Entered racers of the account offering the car.
+     *
+     * @return array<int, string>
+     */
+    private function driverOptions(?TransportOffer $offer): array
+    {
+        return $this->passengerOptions(
+            TransportOverview::enteredRacers($this->sportEvent->id)->where('user_id', '=', $offer->user_id ?? Auth::id()),
+        );
     }
 
     /**

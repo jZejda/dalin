@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Enums\EntryStatus;
 use App\Enums\TransportDirection;
 use App\Enums\TransportRequestStatus;
 use App\Mail\TransportOfferCancelled;
@@ -13,10 +12,13 @@ use App\Mail\TransportPassengersAdded;
 use App\Mail\TransportRequestCancelled;
 use App\Mail\TransportRequestCreated;
 use App\Mail\TransportRequestDecided;
+use App\Models\SportEvent;
 use App\Models\TransportOffer;
 use App\Models\TransportRequest;
+use App\Models\TransportSelfArrangement;
 use App\Models\User;
 use App\Models\UserRaceProfile;
+use App\Services\Transport\TransportOverview;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -91,6 +93,10 @@ class TransportRequestService
                 'approved_at' => Carbon::now(),
             ]);
 
+            if ($transportRequest->user_race_profile_id !== null) {
+                $this->releaseOwnArrangement($transportRequest->user_race_profile_id, $offer->sport_event_id, $transportRequest->direction);
+            }
+
             return true;
         });
 
@@ -142,14 +148,8 @@ class TransportRequestService
      */
     public function availablePassengers(int $sportEventId, TransportDirection $direction): Builder
     {
-        return UserRaceProfile::query()
-            ->whereHas('userEntries', fn (Builder $query): Builder => $query
-                ->where('sport_event_id', '=', $sportEventId)
-                ->whereIn('entry_status', EntryStatus::activeValues()))
-            ->whereDoesntHave('transportRequests', fn (Builder $query): Builder => $query
-                ->where('status', '=', TransportRequestStatus::Approved->value)
-                ->whereIn('direction', $direction->overlappingValues())
-                ->whereRelation('transportOffer', 'sport_event_id', '=', $sportEventId))
+        return TransportOverview::enteredRacers($sportEventId)
+            ->whereKeyNot((new TransportOverview($sportEventId))->idsInCar($direction))
             ->orderBy('last_name')
             ->orderBy('first_name');
     }
@@ -187,6 +187,7 @@ class TransportRequestService
 
             foreach ($raceProfiles as $raceProfile) {
                 $this->cancelSupersededRequests($raceProfile, $offer->sport_event_id, $direction);
+                $this->releaseOwnArrangement($raceProfile->id, $offer->sport_event_id, $direction);
 
                 $requests->push($this->storeApproved($lockedOffer, $direction, 1, $addedBy, $note, $raceProfile));
             }
@@ -247,6 +248,58 @@ class TransportRequestService
         }
 
         return true;
+    }
+
+    /**
+     * The racer travels on their own, so nobody has to look for a seat for them.
+     */
+    public function arrangeOwn(SportEvent $sportEvent, UserRaceProfile $raceProfile, TransportDirection $direction): TransportSelfArrangement
+    {
+        $arrangement = TransportSelfArrangement::query()->firstOrNew([
+            'sport_event_id' => $sportEvent->id,
+            'user_race_profile_id' => $raceProfile->id,
+        ]);
+
+        // Adding the other way keeps the one arranged before.
+        $arrangement->direction = $arrangement->exists && $arrangement->direction !== $direction
+            ? TransportDirection::Both
+            : $direction;
+        $arrangement->save();
+
+        return $arrangement;
+    }
+
+    public function cancelOwn(SportEvent $sportEvent, UserRaceProfile $raceProfile): void
+    {
+        TransportSelfArrangement::query()
+            ->where('sport_event_id', '=', $sportEvent->id)
+            ->where('user_race_profile_id', '=', $raceProfile->id)
+            ->delete();
+    }
+
+    /**
+     * A seat in a car replaces the own transport for the same way; the other way stays arranged.
+     */
+    private function releaseOwnArrangement(int $raceProfileId, int $sportEventId, TransportDirection $direction): void
+    {
+        $arrangement = TransportSelfArrangement::query()
+            ->where('sport_event_id', '=', $sportEventId)
+            ->where('user_race_profile_id', '=', $raceProfileId)
+            ->first();
+
+        if ($arrangement === null || ! $arrangement->direction->overlaps($direction)) {
+            return;
+        }
+
+        if ($direction->covers($arrangement->direction)) {
+            $arrangement->delete();
+
+            return;
+        }
+
+        $arrangement->update([
+            'direction' => $direction === TransportDirection::There ? TransportDirection::Back : TransportDirection::There,
+        ]);
     }
 
     /**

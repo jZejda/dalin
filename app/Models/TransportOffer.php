@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $sport_event_id
  * @property int $user_id
+ * @property int|null $driver_race_profile_id racer behind the wheel, NULL = unknown or not entered
  * @property int $vehicle_id
  * @property string $departure_place
  * @property TransportDirection $direction
@@ -41,6 +42,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'sport_event_id',
     'user_id',
+    'driver_race_profile_id',
     'vehicle_id',
     'departure_place',
     'direction',
