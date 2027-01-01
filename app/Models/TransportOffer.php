@@ -6,7 +6,10 @@ namespace App\Models;
 
 use App\Enums\TransportDirection;
 use App\Enums\TransportRequestStatus;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,24 +36,23 @@ use Illuminate\Support\Carbon;
  * @property-read SportEvent|null $sportEvent
  * @property-read User|null $user
  * @property-read Vehicle|null $vehicle
+ * @property-read Collection<int, TransportRequest> $requests
  */
+#[Fillable([
+    'sport_event_id',
+    'user_id',
+    'vehicle_id',
+    'departure_place',
+    'direction',
+    'seats_offered',
+    'distance_km',
+    'contribution',
+    'active',
+])]
 class TransportOffer extends Model
 {
     use HasFactory;
     use SoftDeletes;
-
-    /** @var list<string> */
-    protected $fillable = [
-        'sport_event_id',
-        'user_id',
-        'vehicle_id',
-        'departure_place',
-        'direction',
-        'seats_offered',
-        'distance_km',
-        'contribution',
-        'active',
-    ];
 
     /** @var array<string, string> */
     protected $casts = [
@@ -86,6 +88,16 @@ class TransportOffer extends Model
     }
 
     /**
+     * Approved seats in the car: passengers and blocked seats.
+     *
+     * @return Collection<int, TransportRequest>
+     */
+    public function crew(): Collection
+    {
+        return $this->requests->where('status', TransportRequestStatus::Approved)->values();
+    }
+
+    /**
      * Počet schválených (obsazených) míst pro daný směr jízdy.
      */
     public function approvedSeatsFor(TransportDirection $direction): int
@@ -97,10 +109,15 @@ class TransportOffer extends Model
     }
 
     /**
-     * Počet volných míst pro daný směr jízdy.
+     * Free seats for the given direction. A round trip needs the seat both ways, so it is
+     * limited by the fuller one (summing both would count one seat twice).
      */
     public function freeSeatsFor(TransportDirection $direction): int
     {
+        if ($direction === TransportDirection::Both) {
+            return min($this->freeSeatsFor(TransportDirection::There), $this->freeSeatsFor(TransportDirection::Back));
+        }
+
         return max(0, $this->seats_offered - $this->approvedSeatsFor($direction));
     }
 
@@ -162,21 +179,21 @@ class TransportOffer extends Model
      * Scope a query to only include active offers.
      *
      * @param  Builder<TransportOffer>  $query
-     * @return Builder<TransportOffer>
      */
-    public function scopeActive(Builder $query): Builder
+    #[Scope]
+    protected function active(Builder $query): void
     {
-        return $query->where('active', '=', true);
+        $query->where('active', '=', true);
     }
 
     /**
      * Scope a query to only include offers of given sport event.
      *
      * @param  Builder<TransportOffer>  $query
-     * @return Builder<TransportOffer>
      */
-    public function scopeForEvent(Builder $query, int $sportEventId): Builder
+    #[Scope]
+    protected function forEvent(Builder $query, int $sportEventId): void
     {
-        return $query->where('sport_event_id', '=', $sportEventId);
+        $query->where('sport_event_id', '=', $sportEventId);
     }
 }

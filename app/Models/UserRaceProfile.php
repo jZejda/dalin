@@ -113,6 +113,12 @@ class UserRaceProfile extends Model
         return $this->hasMany(UserCredit::class, 'user_race_profile_id', 'id');
     }
 
+    /** @return HasMany<TransportRequest, $this> */
+    public function transportRequests(): HasMany
+    {
+        return $this->hasMany(TransportRequest::class);
+    }
+
     /**
      * Additional chips (the primary one is stored in the `si` column).
      *

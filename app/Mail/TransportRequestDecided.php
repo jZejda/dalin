@@ -51,6 +51,7 @@ class TransportRequestDecided extends Mailable
                 'eventDate' => $this->transportEventDate($request),
                 'facts' => $this->filledFacts([
                     $this->driverFact($request),
+                    $this->racerFact($request),
                     $this->directionFact($request),
                     $this->seatsFact($request, $request->isApproved() ? 'reserved_seats_label' : 'seats_label'),
                     $this->departureFact($request),

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Enums\AppRoles;
 use App\Models\TransportOffer;
+use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Foundation\Auth\User as AuthUser;
 
@@ -35,6 +37,15 @@ class TransportOfferPolicy
     public function delete(AuthUser $authUser, TransportOffer $transportOffer): bool
     {
         return $authUser->can('Delete:TransportOffer') || $this->owns($authUser, $transportOffer);
+    }
+
+    /**
+     * Put people in the car, block its seats or take somebody out.
+     */
+    public function managePassengers(AuthUser $authUser, TransportOffer $transportOffer): bool
+    {
+        return $this->owns($authUser, $transportOffer)
+            || ($authUser instanceof User && $authUser->hasRole(AppRoles::transportManagers()));
     }
 
     private function owns(AuthUser $authUser, TransportOffer $transportOffer): bool

@@ -29,7 +29,7 @@ if ($pending !== []) {
 @foreach ($row as $item)
 <td class="club-fact"@if ($item['wide'] ?? false) colspan="2" width="100%"@else width="50%"@endif valign="top">
 <p class="club-meta">@if (filled($item['icon'] ?? null))<img class="club-icon" src="{{ $brand->iconUrl($item['icon']) }}" width="16" height="16" alt="">@endif{{ $item['label'] }}</p>
-<p class="club-fact-value{{ ($item['wide'] ?? false) ? ' club-fact-value-break' : '' }}">{{ $item['value'] }}</p>
+<p class="club-fact-value{{ ($item['wide'] ?? false) ? ' club-fact-value-break' : '' }}">{{-- a line break would let the value be parsed as Markdown --}}{{ preg_replace('/\s*\R\s*/', ' ', (string) $item['value']) }}</p>
 </td>
 @endforeach
 @if (count($row) === 1 && ! ($row[0]['wide'] ?? false))

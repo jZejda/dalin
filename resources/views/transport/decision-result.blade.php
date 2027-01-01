@@ -35,7 +35,7 @@
 
     <div class="detail">
         <p>Závod: <strong>{{ $transportRequest->transportOffer?->sportEvent?->name }}</strong></p>
-        <p>Žadatel: {{ $transportRequest->user?->name }} | Směr: {{ $transportRequest->direction->label() }} | Míst: {{ $transportRequest->seats }}</p>
+        <p>Žadatel: {{ $transportRequest->passengerName() }} | Směr: {{ $transportRequest->direction->label() }} | Míst: {{ $transportRequest->seats }}</p>
     </div>
 </div>
 </body>

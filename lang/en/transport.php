@@ -44,19 +44,63 @@ return [
     'note_placeholder' => 'E.g. how much luggage I have, where I can be picked up…',
     'request_sent' => 'Request sent',
     'request_sent_body' => 'The driver received an e-mail and can approve or reject the request.',
-    'requests_for_my_offers' => 'Requests for seats in my offers',
-    'my_requests' => 'My carpool requests',
+    'requests_for_my_offers' => 'Passengers and requests in my offers',
+    'my_requests' => 'My carpools',
     'approve' => 'Approve',
     'reject' => 'Reject',
-    'cancel_request' => 'Cancel request',
+    'cancel_request' => 'Cancel',
     'request_approved' => 'Request approved, the requester received an e-mail.',
     'request_rejected_capacity' => 'Not enough free seats — the request was rejected.',
     'request_rejected_done' => 'Request rejected, the requester received an e-mail.',
-    'cancel_request_modal_heading' => 'Cancel the carpool request?',
+    'cancel_request_modal_heading' => 'Cancel the carpool?',
     'cancel_request_modal_description' => 'The driver will be informed and the seats will be freed for others.',
-    'cancel_request_modal_submit' => 'Yes, cancel the request',
+    'cancel_request_modal_submit' => 'Yes, cancel',
     'tab_free_seats' => 'Free seats in all active offers',
-    'request_cancelled_done' => 'The request was cancelled.',
+    'request_cancelled_done' => 'The carpool was cancelled.',
+
+    'crew' => 'Passengers',
+    'passenger' => 'Passenger',
+    'racers' => 'Racers',
+    'racers_helper' => 'Lists racers entered in the race who do not have a seat in any car yet.',
+    'racer' => 'Who is going',
+    'racer_placeholder' => 'Not specified',
+    'racer_helper' => 'For several racers send a request for each of them, so it is clear who has transport arranged.',
+    'blocked_seat' => 'Blocked seat',
+    'blocked_for' => 'For whom',
+    'blocked_for_placeholder' => 'E.g. neighbour Peter, a companion, a large backpack…',
+    'blocked_for_helper' => 'All members will see this text among the passengers.',
+    'added_by' => 'Added by: :name',
+    'crew_changed_meanwhile' => 'The change could not be saved',
+    'crew_changed_meanwhile_body' => 'The cars have been changed in the meantime. Check the seats and try again.',
+
+    'actions' => [
+        'add_passengers' => [
+            'label' => 'Add passengers',
+            'modal_heading' => 'Add passengers to the car',
+            'modal_description' => 'The seat is valid right away, no approval needed. The driver and the passengers receive an e-mail.',
+            'modal_submit' => 'Add to the car',
+            'note_placeholder' => 'E.g. where and when you will meet…',
+            'notification_title' => 'Passengers added',
+        ],
+
+        'block_seats' => [
+            'label' => 'Block a seat',
+            'modal_heading' => 'Block a seat in the car',
+            'modal_description' => 'For somebody who is not entered in the race.',
+            'modal_submit' => 'Block',
+            'notification_title' => 'The seat is blocked',
+        ],
+
+        'remove_passenger' => [
+            'label' => 'Remove from the car',
+            'modal_heading' => 'Remove from the car?',
+            'modal_description' => 'The seat will be freed. The driver and the passenger receive an e-mail.',
+            'modal_submit' => 'Remove',
+            'reason' => 'Reason',
+            'reason_placeholder' => 'E.g. going with somebody else…',
+            'notification_title' => 'The seat is free again',
+        ],
+    ],
 
     'mail' => [
         'request_created_subject' => 'New carpool request',
@@ -79,6 +123,10 @@ return [
             'departure_label' => 'Departure point',
             'departure_from_label' => 'Departing from',
             'vehicle_label' => 'Your car',
+            'added_by_label' => 'Added by',
+            'removed_by_label' => 'Removed by',
+            'driver_contact_label' => 'Driver e-mail',
+            'passenger_contact_label' => 'Passenger e-mail',
         ],
 
         'request_created_club' => [
@@ -123,6 +171,42 @@ return [
             'note' => 'Your seat request in this offer no longer applies. Have a look at other ways to get there.',
             'action' => 'Browse transport for the race',
             'fine' => 'You will find the current offers in DaLin under Transport.',
+        ],
+
+        'passengers_added' => [
+            'subject' => 'Your carpool is arranged',
+            'eyebrow' => 'Carpool · seat in a car',
+            'title' => 'Your carpool is arranged.',
+            'lead' => 'A seat in a car to :event, :date, is reserved for you.',
+            'action' => 'Open transport for the race',
+            'fine' => 'Agree on the departure details with the driver. If you do not want the seat, cancel it in DaLin under Transport on the race page.',
+        ],
+
+        'passengers_added_driver' => [
+            'subject' => 'New passengers in your car',
+            'eyebrow' => 'Carpool · for the driver',
+            'title' => 'Your car has new passengers.',
+            'lead' => 'A seat in your car to :event, :date, has been taken.',
+            'action' => 'Open your transport offer',
+            'fine' => 'Agree on the departure details together. If it does not suit you, you can remove the passenger under Transport on the race page.',
+        ],
+
+        'passenger_removed' => [
+            'subject' => 'Your seat in the car was cancelled',
+            'eyebrow' => 'Carpool · seat cancelled',
+            'title' => 'Your seat in the car is no longer valid.',
+            'lead' => 'The carpool booking to :event, :date, was cancelled.',
+            'action' => 'Browse other transport offers',
+            'fine' => 'Look at other transport options for the race or arrange another way to get there.',
+        ],
+
+        'passenger_removed_driver' => [
+            'subject' => 'A free seat in your car',
+            'eyebrow' => 'Carpool · for the driver',
+            'title' => 'A seat in your car is free again.',
+            'lead' => 'A booking in your car to :event, :date, was cancelled.',
+            'action' => 'Open your transport offer',
+            'fine' => 'You will find the current occupancy of your car on the race\'s Transport page.',
         ],
     ],
 

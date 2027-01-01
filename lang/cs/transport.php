@@ -44,19 +44,63 @@ return [
     'note_placeholder' => 'Např. kolik mám zavazadel, kde mě může vyzvednout…',
     'request_sent' => 'Žádost odeslána',
     'request_sent_body' => 'Řidič dostal e-mail a žádost může schválit nebo zamítnout.',
-    'requests_for_my_offers' => 'Žádosti o místa v mých nabídkách',
-    'my_requests' => 'Moje žádosti o spolujízdu',
+    'requests_for_my_offers' => 'Osádka a žádosti v mých nabídkách',
+    'my_requests' => 'Moje spolujízdy',
     'approve' => 'Schválit',
     'reject' => 'Zamítnout',
-    'cancel_request' => 'Zrušit žádost',
+    'cancel_request' => 'Zrušit',
     'request_approved' => 'Žádost schválena, žadatel dostal e-mail.',
     'request_rejected_capacity' => 'Nedostatek volných míst — žádost byla zamítnuta.',
     'request_rejected_done' => 'Žádost zamítnuta, žadatel dostal e-mail.',
-    'cancel_request_modal_heading' => 'Zrušit žádost o spolujízdu?',
+    'cancel_request_modal_heading' => 'Zrušit spolujízdu?',
     'cancel_request_modal_description' => 'Řidič bude informován, místo se uvolní pro ostatní.',
-    'cancel_request_modal_submit' => 'Ano, zrušit žádost',
+    'cancel_request_modal_submit' => 'Ano, zrušit',
     'tab_free_seats' => 'Volná místa ve všech aktivních nabídkách',
-    'request_cancelled_done' => 'Žádost byla zrušena.',
+    'request_cancelled_done' => 'Spolujízda byla zrušena.',
+
+    'crew' => 'Osádka',
+    'passenger' => 'Spolujezdec',
+    'racers' => 'Závodníci',
+    'racers_helper' => 'Nabízí přihlášené na závod, kteří ještě nemají místo v žádném autě.',
+    'racer' => 'Kdo pojede',
+    'racer_placeholder' => 'Neuvedeno',
+    'racer_helper' => 'Pro víc závodníků pošli žádost za každého zvlášť, ať je vidět, kdo má dopravu zajištěnou.',
+    'blocked_seat' => 'Blokované místo',
+    'blocked_for' => 'Pro koho',
+    'blocked_for_placeholder' => 'Např. soused Petr, doprovod, velký batoh…',
+    'blocked_for_helper' => 'Text uvidí všichni členové v osádce auta.',
+    'added_by' => 'Zapsal(a): :name',
+    'crew_changed_meanwhile' => 'Změnu se nepodařilo uložit',
+    'crew_changed_meanwhile_body' => 'Obsazení aut se mezitím změnilo. Zkontroluj ho a zkus to znovu.',
+
+    'actions' => [
+        'add_passengers' => [
+            'label' => 'Přidat spolujezdce',
+            'modal_heading' => 'Přidat spolujezdce do auta',
+            'modal_description' => 'Místo platí hned, bez schvalování. Řidič i spolujezdci dostanou e-mail.',
+            'modal_submit' => 'Přidat do auta',
+            'note_placeholder' => 'Např. kde a v kolik se sejdete…',
+            'notification_title' => 'Osádka doplněna',
+        ],
+
+        'block_seats' => [
+            'label' => 'Zablokovat místo',
+            'modal_heading' => 'Zablokovat místo v autě',
+            'modal_description' => 'Pro někoho, kdo není přihlášený na závod.',
+            'modal_submit' => 'Zablokovat',
+            'notification_title' => 'Místo je zablokované',
+        ],
+
+        'remove_passenger' => [
+            'label' => 'Vyřadit z auta',
+            'modal_heading' => 'Vyřadit z auta?',
+            'modal_description' => 'Místo se uvolní. Řidič i spolujezdec dostanou e-mail.',
+            'modal_submit' => 'Vyřadit',
+            'reason' => 'Důvod',
+            'reason_placeholder' => 'Např. pojede s někým jiným…',
+            'notification_title' => 'Místo je zase volné',
+        ],
+    ],
 
     'mail' => [
         'request_created_subject' => 'Nová žádost o spolujízdu',
@@ -79,6 +123,10 @@ return [
             'departure_label' => 'Místo odjezdu',
             'departure_from_label' => 'Odjezd z',
             'vehicle_label' => 'Tvoje auto',
+            'added_by_label' => 'Zapsal(a)',
+            'removed_by_label' => 'Vyřadil(a)',
+            'driver_contact_label' => 'E-mail na řidiče',
+            'passenger_contact_label' => 'E-mail na spolujezdce',
         ],
 
         'request_created_club' => [
@@ -123,6 +171,42 @@ return [
             'note' => 'Tvoje žádost o místo v této nabídce už neplatí. Podívej se na další možnosti cesty.',
             'action' => 'Prohlédnout dopravu k závodu',
             'fine' => 'Aktuální nabídky najdeš v DaLinu v sekci Doprava.',
+        ],
+
+        'passengers_added' => [
+            'subject' => 'Máš zajištěnou spolujízdu',
+            'eyebrow' => 'Spolujízda · místo v autě',
+            'title' => 'Spolujízda je zajištěná.',
+            'lead' => 'Na :event, :date, je pro tebe rezervované místo v autě.',
+            'action' => 'Otevřít dopravu k závodu',
+            'fine' => 'Podrobnosti odjezdu si domluv s řidičem. Pokud místo nechceš, zruš ho v DaLinu v sekci Doprava u závodu.',
+        ],
+
+        'passengers_added_driver' => [
+            'subject' => 'Nová osádka v tvém autě',
+            'eyebrow' => 'Spolujízda · pro řidiče',
+            'title' => 'V tvém autě přibyla osádka.',
+            'lead' => 'Na :event, :date, máš v autě nově obsazené místo.',
+            'action' => 'Otevřít svoji nabídku dopravy',
+            'fine' => 'Podrobnosti odjezdu si domluvte spolu. Pokud to nevyhovuje, můžeš spolujezdce vyřadit v sekci Doprava u závodu.',
+        ],
+
+        'passenger_removed' => [
+            'subject' => 'Tvoje místo v autě bylo zrušeno',
+            'eyebrow' => 'Spolujízda · místo zrušeno',
+            'title' => 'Tvoje místo v autě už neplatí.',
+            'lead' => 'Rezervace spolujízdy na :event, :date, byla zrušena.',
+            'action' => 'Prohlédnout další nabídky dopravy',
+            'fine' => 'Podívej se na další možnosti dopravy k závodu nebo si zajisti jiný způsob cesty.',
+        ],
+
+        'passenger_removed_driver' => [
+            'subject' => 'Uvolněné místo v tvém autě',
+            'eyebrow' => 'Spolujízda · pro řidiče',
+            'title' => 'V tvém autě se uvolnilo místo.',
+            'lead' => 'Na :event, :date, byla zrušena rezervace v tvém autě.',
+            'action' => 'Otevřít svoji nabídku dopravy',
+            'fine' => 'Aktuální obsazení auta najdeš v sekci Doprava u závodu.',
         ],
     ],
 

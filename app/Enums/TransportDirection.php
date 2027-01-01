@@ -35,6 +35,27 @@ enum TransportDirection: string
         return $this === self::Back || $this === self::Both;
     }
 
+    /**
+     * Every part of the other trip is also part of this one.
+     */
+    public function covers(self $other): bool
+    {
+        return $this === self::Both || $this === $other;
+    }
+
+    /**
+     * Values of the directions sharing at least one way with this one.
+     *
+     * @return list<string>
+     */
+    public function overlappingValues(): array
+    {
+        return array_values(array_map(
+            static fn (self $direction): string => $direction->value,
+            array_filter(self::cases(), fn (self $direction): bool => $this->overlaps($direction)),
+        ));
+    }
+
     public function overlaps(self $other): bool
     {
         return ($this->coversThere() && $other->coversThere())

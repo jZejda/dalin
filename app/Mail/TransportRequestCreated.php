@@ -43,7 +43,7 @@ class TransportRequestCreated extends Mailable
         return new Content(
             markdown: 'emails.transport.requestCreated',
             with: [
-                'passenger' => (string) $request->user?->name,
+                'passenger' => $request->passengerName(),
                 'seats' => $request->seats,
                 'eventName' => (string) $this->transportEvent($request)?->name,
                 'eventDate' => $this->transportEventDate($request),

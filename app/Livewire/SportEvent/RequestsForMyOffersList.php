@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Livewire\SportEvent;
 
+use App\Livewire\SportEvent\Concerns\HasRemovalReasonField;
 use App\Livewire\SportEvent\Concerns\HasTransportRequestColumns;
 use App\Models\SportEvent;
 use App\Models\TransportRequest;
+use App\Models\User;
 use App\Services\TransportRequestService;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
@@ -30,6 +32,7 @@ use Livewire\Component;
  */
 class RequestsForMyOffersList extends Component implements HasActions, HasForms, HasTable
 {
+    use HasRemovalReasonField;
     use HasTransportRequestColumns;
     use InteractsWithActions;
     use InteractsWithForms;
@@ -48,7 +51,7 @@ class RequestsForMyOffersList extends Component implements HasActions, HasForms,
                 $query->where('sport_event_id', '=', $this->sportEvent->id)
                     ->where('user_id', '=', Auth::id());
             })
-            ->with(['user', 'transportOffer.vehicle']);
+            ->with(['user', 'userRaceProfile', 'addedBy', 'transportOffer.vehicle']);
     }
 
     public function table(Table $table): Table
@@ -59,8 +62,8 @@ class RequestsForMyOffersList extends Component implements HasActions, HasForms,
             ->defaultSort('created_at', 'desc')
             ->columns([
                 ViewColumn::make('user.name')
-                    ->label(__('transport.user'))
-                    ->view('filament.tables.columns.user-identity'),
+                    ->label(__('transport.passenger'))
+                    ->view('filament.tables.columns.transport-passenger'),
                 $this->tripColumn(showDeparture: false),
                 $this->statusColumn(),
             ])
@@ -94,6 +97,32 @@ class RequestsForMyOffersList extends Component implements HasActions, HasForms,
                         app(TransportRequestService::class)->reject($record);
 
                         Notification::make()->title(__('transport.request_rejected_done'))->success()->send();
+
+                        $this->dispatch('transport-requests-changed');
+                    }),
+                Action::make('removePassenger')
+                    ->authorize(fn (TransportRequest $record): bool => $record->transportOffer?->user_id === Auth::id())
+                    ->label(__('transport.actions.remove_passenger.label'))
+                    ->color('gray')
+                    ->button()
+                    ->visible(fn (TransportRequest $record): bool => $record->isApproved())
+                    ->modalHeading(__('transport.actions.remove_passenger.modal_heading'))
+                    ->modalDescription(__('transport.actions.remove_passenger.modal_description'))
+                    ->modalSubmitActionLabel(__('transport.actions.remove_passenger.modal_submit'))
+                    ->schema([$this->removalReasonField()])
+                    ->action(function (TransportRequest $record, array $data): void {
+                        $this->authorizeDriver($record);
+
+                        /** @var User $user */
+                        $user = Auth::user();
+
+                        app(TransportRequestService::class)->removePassenger(
+                            $record,
+                            $user,
+                            isset($data['reason']) ? (string) $data['reason'] : null,
+                        );
+
+                        Notification::make()->title(__('transport.actions.remove_passenger.notification_title'))->success()->send();
 
                         $this->dispatch('transport-requests-changed');
                     }),

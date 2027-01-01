@@ -48,7 +48,7 @@ class MyTransportRequestsList extends Component implements HasActions, HasForms,
             ->whereHas('transportOffer', function (Builder $query): void {
                 $query->where('sport_event_id', '=', $this->sportEvent->id);
             })
-            ->with(['transportOffer.user', 'transportOffer.vehicle']);
+            ->with(['userRaceProfile', 'addedBy', 'transportOffer.user', 'transportOffer.vehicle']);
     }
 
     public function table(Table $table): Table
