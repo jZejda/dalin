@@ -18,6 +18,16 @@ enum AppRoles: string implements HasColor, HasLabel
     case EventOrganizer = 'event_organizer';
     case BillingSpecialist = 'billing_specialist';
 
+    /**
+     * Roles that manage club vehicles and the passengers of any car.
+     *
+     * @return list<self>
+     */
+    public static function transportManagers(): array
+    {
+        return [self::SuperAdmin, self::ClubAdmin, self::EventMaster, self::EventOrganizer];
+    }
+
     public function getLabel(): ?string
     {
         $trKey = 'app-role.app_role_enum.';

@@ -12,7 +12,9 @@ use App\Models\SportEvent;
 use App\Models\TransportOffer;
 use App\Models\TransportRequest;
 use App\Models\User;
+use App\Models\UserRaceProfile;
 use App\Models\Vehicle;
+use App\Services\TransportRequestService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -22,7 +24,7 @@ use Illuminate\Support\Collection;
  *
  * The scenario is deterministic so every state of the UI can be showcased
  * (and screenshotted): pending/approved/rejected/cancelled requests, requests
- * with passenger notes, club vehicles, a fully booked offer (grey "0" badge in
+ * with passenger notes, racers added by the driver, a blocked seat, club vehicles, a fully booked offer (grey "0" badge in
  * the event list) and events of every transport type. The fixed demo member
  * (member@demo.cz) appears both as a driver and as a passenger.
  */
@@ -85,9 +87,22 @@ class DemoTransportSeeder extends Seeder
         $this->request($offerMember, $driverC, TransportRequestStatus::Rejected, 1);
         $this->request($offerMember, $driverA, TransportRequestStatus::Cancelled, 1, 'Nakonec jedu vlastním autem.');
 
+        // The driver blocked a seat for somebody outside the club
+        $this->request($offerMember, null, TransportRequestStatus::Approved, 1, 'soused Petr', addedBy: $memberDemo);
+
         // Combined event: another private offer next to the club one
         $offerA = $this->offer($event0, $driverA, $carA, 'Praha, Černý Most', 3, 120, null);
         $this->request($offerA, $driverB, TransportRequestStatus::Pending, 1, 'Díky, jedu s dítětem.');
+
+        // Racers put in the car by the driver, without any request
+        $entered = app(TransportRequestService::class)
+            ->availablePassengers($event0->id, TransportDirection::Both)
+            ->whereNotIn('user_id', [$memberDemo->id, $driverA->id, $passengerA->id])
+            ->take(2)
+            ->get();
+        foreach ($entered as $raceProfile) {
+            $this->request($offerA, $raceProfile->user, TransportRequestStatus::Approved, 1, 'Domluveno na tréninku.', raceProfile: $raceProfile, addedBy: $driverA);
+        }
 
         // Club only event: club van offered by an event master, member demo asks for a seat
         $clubDriver = User::role('event_master')->first() ?? $driverB;
@@ -147,15 +162,19 @@ class DemoTransportSeeder extends Seeder
 
     private function request(
         TransportOffer $offer,
-        User $passenger,
+        ?User $passenger,
         TransportRequestStatus $status,
         int $seats,
         ?string $note = null,
         TransportDirection $direction = TransportDirection::Both,
+        ?UserRaceProfile $raceProfile = null,
+        ?User $addedBy = null,
     ): TransportRequest {
         return TransportRequest::factory()->create([
             'transport_offer_id' => $offer->id,
-            'user_id'            => $passenger->id,
+            'user_id'              => $passenger?->id,
+            'user_race_profile_id' => $raceProfile?->id,
+            'added_by_user_id'     => $addedBy?->id,
             'direction'          => $direction,
             'seats'              => $seats,
             'note'               => $note,

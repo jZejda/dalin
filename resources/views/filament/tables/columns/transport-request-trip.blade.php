@@ -14,6 +14,11 @@ if ($offer?->vehicle) {
     $parts[] = ['text' => $offer->vehicle->name, 'icon' => \CodeWithDennis\FilamentLucideIcons\Enums\LucideIcon::Car];
 }
 
+// In the passenger's own list the row does not say which racer the seat is for.
+if ($showDeparture && $record->userRaceProfile !== null) {
+    array_unshift($parts, ['text' => $record->passengerName(), 'strong' => true]);
+}
+
 if ($showDeparture && filled($offer?->departure_place)) {
     $parts[] = ['text' => __('transport.departure_place').': '.$offer->departure_place];
 }
@@ -36,7 +41,10 @@ if ($showDeparture && filled($offer?->departure_place)) {
             @endif
         @endforeach
     </div>
-    @if (filled($record->note))
+    @if ($record->addedBy !== null)
+        <div class="text-gray-500 dark:text-gray-400" style="margin-top:0.25rem;">{{ __('transport.added_by', ['name' => $record->addedBy->name]) }}</div>
+    @endif
+    @if (filled($record->note) && ! $record->isBlockedSeat())
         <div class="italic text-gray-600 dark:text-gray-400" style="margin-top:0.25rem;">{{ __('transport.note') }}: {{ $record->note }}</div>
     @endif
 </div>

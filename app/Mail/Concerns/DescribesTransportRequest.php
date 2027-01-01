@@ -52,8 +52,8 @@ trait DescribesTransportRequest
     }
 
     /**
-     * @param list<array{icon: string, label: string, value: string}> $facts
-     * @return list<array{icon: string, label: string, value: string}>
+     * @param list<array{icon: string, label: string, value: string, wide?: bool}> $facts
+     * @return list<array{icon: string, label: string, value: string, wide?: bool}>
      */
     protected function filledFacts(array $facts): array
     {
@@ -109,6 +109,28 @@ trait DescribesTransportRequest
      */
     protected function passengerFact(TransportRequest $transportRequest): array
     {
-        return ['icon' => 'user', 'label' => __('transport.mail.club.passenger_label'), 'value' => (string) $transportRequest->user?->name];
+        return ['icon' => 'user', 'label' => __('transport.mail.club.passenger_label'), 'value' => $transportRequest->passengerName()];
+    }
+
+    /**
+     * Names the racer when the seat is booked for a race profile (e.g. a child without an own account).
+     *
+     * @return array{icon: string, label: string, value: string}
+     */
+    protected function racerFact(TransportRequest $transportRequest): array
+    {
+        return [
+            'icon' => 'user',
+            'label' => __('transport.mail.club.passenger_label'),
+            'value' => $transportRequest->userRaceProfile !== null ? $transportRequest->passengerName() : '',
+        ];
+    }
+
+    /**
+     * @return array{icon: string, label: string, value: string, wide: bool}
+     */
+    protected function contactFact(string $labelKey, string $value): array
+    {
+        return ['icon' => 'mail', 'label' => __('transport.mail.club.'.$labelKey), 'value' => $value, 'wide' => true];
     }
 }

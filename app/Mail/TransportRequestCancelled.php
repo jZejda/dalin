@@ -41,7 +41,7 @@ class TransportRequestCancelled extends Mailable
         return new Content(
             markdown: 'emails.transport.requestCancelled',
             with: [
-                'passenger' => (string) $request->user?->name,
+                'passenger' => $request->passengerName(),
                 'seats' => $request->seats,
                 'eventName' => (string) $this->transportEvent($request)?->name,
                 'eventDate' => $this->transportEventDate($request),
