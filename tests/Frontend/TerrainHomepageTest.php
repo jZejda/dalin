@@ -123,7 +123,7 @@ it('shows the post detail in the terrain layout with the uploaded cover and auth
         ->assertSee('conversions/cover-detail.jpg', false)
         ->assertSee('max-w-terrain', false)
         ->assertSee(route('posts.index'), false)
-        ->assertSeeInOrder(['Obsah', $author->name, $post->created_at->format('d. m. Y')]);
+        ->assertSeeInOrder(['Obsah', $author->name, $post->created_at->format('j. n. Y')]);
 });
 
 it('renders real event details and highlights the configured organizing club', function () {
