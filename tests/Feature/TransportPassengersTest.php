@@ -330,3 +330,25 @@ it('pre-fills one seat less than the vehicle has', function (): void {
         ->mountAction(\Filament\Actions\Testing\TestAction::make('create')->table())
         ->assertSchemaStateSet(['seats_offered' => 4]);
 });
+
+it('does not turn Markdown typed by users into links in the mails', function (): void {
+    $offer = passengersOffer();
+    $offer->update(['departure_place' => "Brno\n\n[Odjezd](https://evil.test)"]);
+    $racer = enteredRacer($offer);
+    $text = "Ahoj <b>všem</b>\n\n[Klikni](https://evil.test)\r\n\r\nkonec";
+
+    $this->service->addPassengers($offer, [$racer->id], TransportDirection::Both, $offer->user, $text);
+    $request = $offer->requests()->sole();
+    $this->service->removePassenger($request, $offer->user, $text);
+
+    foreach ([TransportPassengersAdded::class, TransportPassengerRemoved::class] as $mailable) {
+        Mail::assertQueued($mailable, function (TransportPassengersAdded|TransportPassengerRemoved $mail): bool {
+            $html = $mail->render();
+
+            return ! str_contains($html, 'href="https://evil.test"')
+                && ! str_contains($html, '<b>všem')
+                && str_contains($html, '[Klikni](https://evil.test)')
+                && str_contains($html, 'konec');
+        });
+    }
+});
