@@ -182,7 +182,7 @@ it('approves request via signed link from email', function (): void {
         'decision' => 'approve',
     ]);
 
-    $this->get($url)->assertOk()->assertSee('schválena');
+    $this->post($url)->assertOk()->assertSee('schválena');
 
     expect($request->refresh()->isApproved())->toBeTrue();
 });
@@ -197,7 +197,7 @@ it('rejects request via signed link from email', function (): void {
         'decision' => 'reject',
     ]);
 
-    $this->get($url)->assertOk()->assertSee('zamítnuta');
+    $this->post($url)->assertOk()->assertSee('zamítnuta');
 
     expect($request->refresh()->status)->toBe(TransportRequestStatus::Rejected);
 });
@@ -224,6 +224,7 @@ it('denies decision link without valid signature', function (): void {
     $request = $this->service->create($offer, $requester, TransportDirection::Both, 1);
 
     $this->get('/doprava/zadost/'.$request->id.'/approve')->assertForbidden();
+    $this->post('/doprava/zadost/'.$request->id.'/approve')->assertForbidden();
 
     expect($request->refresh()->isPending())->toBeTrue();
 });
@@ -250,3 +251,24 @@ it('stores null note when the passenger leaves it blank', function (): void {
 
     expect($request->fresh()?->note)->toBeNull();
 });
+
+it('only asks for a confirmation when the link from the email is opened', function (string $decision, string $heading): void {
+    $request = $this->service->create(makeServiceTestOffer(), User::factory()->create(), TransportDirection::Both, 1, 'Mám kolo.');
+    Mail::fake();
+
+    $url = URL::temporarySignedRoute('transport-request.decision', now()->addDay(), [
+        'transportRequest' => $request->id,
+        'decision' => $decision,
+    ]);
+
+    $this->get($url)->assertOk()
+        ->assertSee($heading)
+        ->assertSee('Mám kolo.')
+        ->assertSee('<form method="post">', false);
+
+    expect($request->refresh()->isPending())->toBeTrue();
+    Mail::assertNothingOutgoing();
+})->with([
+    ['approve', 'Schválit žádost o spolujízdu?'],
+    ['reject', 'Zamítnout žádost o spolujízdu?'],
+]);

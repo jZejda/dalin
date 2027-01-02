@@ -29,6 +29,21 @@ class TransportRequestDecisionController extends Controller
         return $this->resultView($transportRequest->refresh(), $result);
     }
 
+    /**
+     * The link from the e-mail: changes nothing, the decision is made by the button on the page.
+     */
+    public function confirm(TransportRequest $transportRequest, string $decision): View
+    {
+        if (! $transportRequest->isPending()) {
+            return $this->resultView($transportRequest, 'already_decided');
+        }
+
+        return view('transport.decision-confirm', [
+            'transportRequest' => $transportRequest,
+            'decision' => $decision,
+        ]);
+    }
+
     private function resultView(TransportRequest $transportRequest, string $result): View
     {
         return view('transport.decision-result', [
