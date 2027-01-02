@@ -50,6 +50,8 @@ return [
     'reject' => 'Zamítnout',
     'cancel_request' => 'Zrušit',
     'request_approved' => 'Žádost schválena, žadatel dostal e-mail.',
+    'decision_link_invalid' => 'Odkaz už neplatí',
+    'decision_link_invalid_body' => 'Auto mohl mezitím převzít jiný řidič. Žádosti najdeš po přihlášení u závodu v sekci Doprava.',
     'request_rejected_capacity' => 'Nedostatek volných míst — žádost byla zamítnuta.',
     'request_rejected_done' => 'Žádost zamítnuta, žadatel dostal e-mail.',
     'cancel_request_modal_heading' => 'Zrušit spolujízdu?',

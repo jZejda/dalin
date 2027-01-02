@@ -45,16 +45,21 @@ class TransportRequestService
             'status' => TransportRequestStatus::Pending,
         ]);
 
+        $this->askDriver($transportRequest, $offer);
+
+        return $transportRequest;
+    }
+
+    private function askDriver(TransportRequest $transportRequest, TransportOffer $offer): void
+    {
         $driver = $offer->user;
         if ($driver !== null) {
             Mail::to($driver)->queue(new TransportRequestCreated(
                 $transportRequest,
-                $this->signedDecisionUrl($transportRequest, 'approve'),
-                $this->signedDecisionUrl($transportRequest, 'reject'),
+                $this->signedDecisionUrl($transportRequest, $offer, 'approve'),
+                $this->signedDecisionUrl($transportRequest, $offer, 'reject'),
             ));
         }
-
-        return $transportRequest;
     }
 
     /**
@@ -278,6 +283,11 @@ class TransportRequestService
         if ($previous !== null) {
             Mail::to($previous)->queue(new TransportDriverChanged($offer, $changedBy->name, assigned: false));
         }
+
+        // The links mailed to the previous driver no longer work
+        foreach ($offer->requests()->where('status', '=', TransportRequestStatus::Pending)->get() as $pending) {
+            $this->askDriver($pending, $offer);
+        }
     }
 
     /**
@@ -438,7 +448,7 @@ class TransportRequestService
      * Podepsaný link platí do dne konání závodu, nejméně však den
      * a nejdéle 30 dní od vytvoření žádosti.
      */
-    private function signedDecisionUrl(TransportRequest $transportRequest, string $decision): string
+    private function signedDecisionUrl(TransportRequest $transportRequest, TransportOffer $offer, string $decision): string
     {
         $eventDate = $transportRequest->transportOffer?->sportEvent?->date?->endOfDay();
 
@@ -448,6 +458,8 @@ class TransportRequestService
         return URL::temporarySignedRoute('transport-request.decision', $expiresAt, [
             'transportRequest' => $transportRequest->id,
             'decision' => $decision,
+            // Ties the link to its recipient, so that it stops working once somebody else drives
+            'driver' => $offer->user_id,
         ]);
     }
 }

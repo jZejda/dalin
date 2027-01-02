@@ -12,6 +12,7 @@ use App\Livewire\SportEvent\TransportOverviewList;
 use App\Livewire\SportEvent\TransportStats;
 use App\Mail\PreRaceSummaryMail;
 use App\Mail\TransportDriverChanged;
+use App\Mail\TransportRequestCreated;
 use App\Models\AppSetting;
 use App\Models\SportClassDefinition;
 use App\Models\SportEvent;
@@ -271,4 +272,28 @@ it('shows the numbers there and back on top of the tab and refreshes them', func
 
     $stats->dispatch('entry-created')
         ->assertViewHas('there', fn (array $counts): bool => $counts['total'] === 2);
+});
+
+it('voids the decision links of the previous driver and asks the new one', function (): void {
+    $old = driverTestRacer($this->event);
+    $new = driverTestRacer($this->event);
+    $offer = driverTestOffer($this->event, $old->user);
+    $request = $this->service->create($offer, User::factory()->create(), TransportDirection::Both, 1);
+    $approveUrlFor = function (User $driver): string {
+        $mail = Mail::queued(TransportRequestCreated::class, fn (TransportRequestCreated $mail): bool => $mail->hasTo($driver->email))->sole();
+
+        return (fn (): string => $this->approveUrl)->call($mail);
+    };
+    $oldUrl = $approveUrlFor($old->user);
+    $this->actingAs(driverTestManager());
+
+    Livewire::test(TransportList::class, ['sportEvent' => $this->event])
+        ->callAction(TestAction::make('edit')->table($offer), ['driver_race_profile_id' => $new->id])
+        ->assertHasNoFormErrors();
+
+    $this->get($oldUrl)->assertForbidden()->assertSee(__('transport.decision_link_invalid'))->assertDontSee($request->passengerName());
+    expect($request->refresh()->isPending())->toBeTrue();
+
+    $this->get($approveUrlFor($new->user))->assertOk();
+    expect($request->refresh()->isApproved())->toBeTrue();
 });

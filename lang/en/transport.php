@@ -50,6 +50,8 @@ return [
     'reject' => 'Reject',
     'cancel_request' => 'Cancel',
     'request_approved' => 'Request approved, the requester received an e-mail.',
+    'decision_link_invalid' => 'This link is no longer valid',
+    'decision_link_invalid_body' => 'Another driver may have taken over the car. After signing in you will find the requests under Transport on the race page.',
     'request_rejected_capacity' => 'Not enough free seats — the request was rejected.',
     'request_rejected_done' => 'Request rejected, the requester received an e-mail.',
     'cancel_request_modal_heading' => 'Cancel the carpool?',
