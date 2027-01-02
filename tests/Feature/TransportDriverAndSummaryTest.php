@@ -299,9 +299,10 @@ it('voids the decision links of the previous driver and asks the new one', funct
         ->assertHasNoFormErrors();
 
     $this->get($oldUrl)->assertForbidden()->assertSee(__('transport.decision_link_invalid'))->assertDontSee($request->passengerName());
+    $this->post($oldUrl)->assertForbidden();
     expect($request->refresh()->isPending())->toBeTrue();
 
-    $this->get($approveUrlFor($new->user))->assertOk();
+    $this->post($approveUrlFor($new->user))->assertOk();
     expect($request->refresh()->isApproved())->toBeTrue();
 });
 

@@ -73,10 +73,14 @@ Route::get('/vysledky/{slug}', [ResultListController::class, 'singleResultList']
 Route::get('/akce/{id}', [\App\Http\Controllers\Frontend\SportEvent::class, 'singleEvent'])
     ->name('sport-event.show');
 
-Route::get('/doprava/zadost/{transportRequest}/{decision}', \App\Http\Controllers\TransportRequestDecisionController::class)
+// The e-mailed link only asks; mail scanners and link previews open it too. The signature covers both methods.
+Route::get('/doprava/zadost/{transportRequest}/{decision}', [\App\Http\Controllers\TransportRequestDecisionController::class, 'confirm'])
     ->whereIn('decision', ['approve', 'reject'])
     ->middleware('signed')
     ->name('transport-request.decision');
+Route::post('/doprava/zadost/{transportRequest}/{decision}', \App\Http\Controllers\TransportRequestDecisionController::class)
+    ->whereIn('decision', ['approve', 'reject'])
+    ->middleware('signed');
 
 
 Route::get('/dashboard', function () {
