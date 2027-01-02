@@ -78,6 +78,7 @@ return [
     'added_by' => 'Zapsal(a): :name',
     'crew_changed_meanwhile' => 'Změnu se nepodařilo uložit',
     'crew_changed_meanwhile_body' => 'Obsazení aut se mezitím změnilo. Zkontroluj ho a zkus to znovu.',
+    'driver_racer_manager_edit_helper' => 'Řidič dostane e-mail, bude mu patřit nabídka a může spravovat osádku. Když řidiče odebereš, nabídka přejde na tebe.',
     'driver_racer' => 'Kdo řídí',
     'driver_racer_placeholder' => 'Nikdo z přihlášených',
     'driver_racer_helper' => 'V přehledu bude vidět, že má dopravu zajištěnou.',
@@ -241,6 +242,24 @@ return [
             'lead' => 'Na :event, :date, už tě jako řidiče neevidujeme.',
             'action' => 'Otevřít dopravu k závodu',
             'fine' => 'Pokud na závod jedeš, zkontroluj si v sekci Doprava, že máš zajištěné místo.',
+        ],
+
+        'driver_changed' => [
+            'subject' => 'Změna řidiče',
+            'eyebrow' => 'Spolujízda · změna řidiče',
+            'title' => 'Veze tě jiný řidič.',
+            'lead' => 'Na :event, :date, auto převzal jiný řidič. Tvoje místo platí dál.',
+            'action' => 'Otevřít dopravu k závodu',
+            'fine' => 'Místo a čas odjezdu si domluv s novým řidičem.',
+        ],
+
+        'driver_offer_cancelled' => [
+            'subject' => 'Tvoje nabídka dopravy byla zrušena',
+            'eyebrow' => 'Spolujízda · zrušená nabídka',
+            'title' => 'Správce zrušil tvoji nabídku.',
+            'lead' => 'Tvoje nabídka dopravy na :event, :date, už neplatí. Spolujezdci dostali zprávu.',
+            'action' => 'Otevřít dopravu k závodu',
+            'fine' => 'Pokud na závod přesto jedeš autem, domluv se se správcem nebo nabídku vytvoř znovu.',
         ],
 
         'passengers_added' => [

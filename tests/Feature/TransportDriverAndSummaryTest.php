@@ -6,12 +6,15 @@ use App\Enums\AppRoles;
 use App\Enums\EntryStatus;
 use App\Enums\SportEventTransportType;
 use App\Enums\TransportDirection;
+use App\Enums\TransportDriverNotice;
+use App\Enums\TransportRequestStatus;
 use App\Http\Controllers\Cron\Jobs\ReportEmailPreRaceSummary;
 use App\Livewire\SportEvent\TransportList;
 use App\Livewire\SportEvent\TransportOverviewList;
 use App\Livewire\SportEvent\TransportStats;
 use App\Mail\PreRaceSummaryMail;
 use App\Mail\TransportDriverChanged;
+use App\Mail\TransportPassengersAdded;
 use App\Mail\TransportRequestCreated;
 use App\Models\AppSetting;
 use App\Models\SportClassDefinition;
@@ -25,8 +28,12 @@ use App\Models\UserSetting;
 use App\Models\Vehicle;
 use App\Services\TransportRequestService;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Mail\MailManager;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 function driverTestEvent(SportEventTransportType $type = SportEventTransportType::Combined): SportEvent
 {
@@ -296,4 +303,130 @@ it('voids the decision links of the previous driver and asks the new one', funct
 
     $this->get($approveUrlFor($new->user))->assertOk();
     expect($request->refresh()->isApproved())->toBeTrue();
+});
+
+it('gives the offer to the manager who takes the named driver off', function (): void {
+    $driver = driverTestRacer($this->event);
+    $offer = driverTestOffer($this->event, $driver->user, ['driver_race_profile_id' => $driver->id]);
+    $manager = driverTestManager();
+    $this->actingAs($manager);
+
+    Livewire::test(TransportList::class, ['sportEvent' => $this->event])
+        ->callAction(TestAction::make('edit')->table($offer), ['driver_race_profile_id' => null])
+        ->assertHasNoFormErrors();
+
+    expect($offer->refresh()->user_id)->toBe($manager->id)
+        ->and($offer->driver_race_profile_id)->toBeNull();
+    Mail::assertQueued(TransportDriverChanged::class, 1);
+    Mail::assertQueued(TransportDriverChanged::class, fn (TransportDriverChanged $mail): bool => $mail->hasTo((string) $driver->user?->email));
+});
+
+it('tells the passengers with a seat who drives them after a handover', function (): void {
+    $old = driverTestRacer($this->event);
+    $new = driverTestRacer($this->event, ['first_name' => 'Petr', 'last_name' => 'Nový']);
+    $passenger = driverTestRacer($this->event);
+    $offer = driverTestOffer($this->event, $old->user);
+    $this->service->addPassengers($offer, [$passenger->id], TransportDirection::Both, $old->user);
+
+    $offer->update(['user_id' => $new->user_id, 'driver_race_profile_id' => $new->id]);
+    $this->service->driverSaved($offer, driverTestManager(), $old->user_id);
+
+    Mail::assertQueued(TransportDriverChanged::class, 3);
+    Mail::assertQueued(TransportDriverChanged::class, fn (TransportDriverChanged $mail): bool => $mail->hasTo((string) $passenger->user?->email)
+        && str_contains($mail->render(), 'Veze tě jiný řidič.')
+        && str_contains($mail->render(), 'Petr Nový')
+        && str_contains($mail->render(), (string) $new->user?->email));
+});
+
+it('tells the driver when a manager deletes their offer, but not when they do it themselves', function (): void {
+    $driver = User::factory()->create(['active' => true]);
+    $offer = driverTestOffer($this->event, $driver);
+    $own = driverTestOffer($this->event, $driver);
+
+    $this->actingAs($driver);
+    Livewire::test(TransportList::class, ['sportEvent' => $this->event])->callAction(TestAction::make('delete')->table($own));
+    Mail::assertNotQueued(TransportDriverChanged::class);
+
+    $this->actingAs(driverTestManager());
+    Livewire::test(TransportList::class, ['sportEvent' => $this->event])->callAction(TestAction::make('delete')->table($offer));
+    Mail::assertQueued(TransportDriverChanged::class, fn (TransportDriverChanged $mail): bool => $mail->hasTo($driver->email)
+        && str_contains($mail->render(), 'Správce zrušil tvoji nabídku.'));
+});
+
+it('names the racer who drives, not the account, in the table and in the mails', function (): void {
+    $account = User::factory()->create(['name' => 'Jana Účtová']);
+    $driver = driverTestRacer($this->event, ['user_id' => $account->id, 'first_name' => 'Petr', 'last_name' => 'Volant']);
+    $passenger = driverTestRacer($this->event);
+    $offer = driverTestOffer($this->event, $account, ['driver_race_profile_id' => $driver->id]);
+    $this->service->addPassengers($offer, [$passenger->id], TransportDirection::Both, $account);
+    $this->actingAs($passenger->user);
+
+    Livewire::test(TransportList::class, ['sportEvent' => $this->event])
+        ->assertSee('Petr Volant')
+        ->assertSee($account->email)
+        ->searchTable('Volant')
+        ->assertCanSeeTableRecords([$offer])
+        ->searchTable('Nikdo takový')
+        ->assertCanNotSeeTableRecords([$offer]);
+    Mail::assertQueued(TransportPassengersAdded::class, fn (TransportPassengersAdded $mail): bool => $mail->hasTo((string) $passenger->user?->email)
+        && str_contains($mail->render(), 'Petr Volant'));
+});
+
+it('saves an offer whose driver is no longer entered', function (): void {
+    $driver = driverTestRacer($this->event);
+    driverTestRacer($this->event);
+    $offer = driverTestOffer($this->event, $driver->user, ['driver_race_profile_id' => $driver->id]);
+    UserEntry::query()->where('user_race_profile_id', $driver->id)->update(['entry_status' => EntryStatus::Cancel->value]);
+    $this->actingAs(driverTestManager());
+
+    Livewire::test(TransportList::class, ['sportEvent' => $this->event])
+        ->callAction(TestAction::make('edit')->table($offer), ['departure_place' => 'Brno, Komín'])
+        ->assertHasNoFormErrors();
+
+    expect($offer->refresh()->departure_place)->toBe('Brno, Komín')
+        ->and($offer->driver_race_profile_id)->toBe($driver->id);
+});
+
+it('does not ask the new driver to approve their own unnamed request', function (): void {
+    $old = User::factory()->create();
+    $new = driverTestRacer($this->event);
+    $offer = driverTestOffer($this->event, $old);
+    $request = $this->service->create($offer, $new->user, TransportDirection::Both, 1);
+
+    $offer->update(['user_id' => $new->user_id, 'driver_race_profile_id' => $new->id]);
+    $this->service->driverSaved($offer, driverTestManager(), $old->id);
+
+    expect($request->refresh()->status)->toBe(TransportRequestStatus::Cancelled);
+    Mail::assertNotQueued(TransportRequestCreated::class, fn (TransportRequestCreated $mail): bool => $mail->hasTo((string) $new->user?->email));
+});
+
+it('informs the others even when the address of the new driver is rejected', function (): void {
+    $old = User::factory()->create();
+    $new = driverTestRacer($this->event);
+    $offer = driverTestOffer($this->event, $old, ['user_id' => $new->user_id, 'driver_race_profile_id' => $new->id]);
+
+    Mail::swap(new MailManager(app()));
+    config(['mail.default' => 'array', 'queue.default' => 'sync']);
+    $delivered = [];
+    Event::listen(MessageSending::class, function (MessageSending $event) use (&$delivered, $new): void {
+        $address = $event->message->getTo()[0]->getAddress();
+        throw_if($address === $new->user?->email, new TransportException('550 mailbox unavailable'));
+        $delivered[] = $address;
+    });
+
+    $this->service->driverSaved($offer, driverTestManager(), $old->id);
+
+    expect($delivered)->toBe([$old->email]);
+});
+
+it('keeps multi-byte characters intact in the mail components', function (): void {
+    $racer = driverTestRacer($this->event, ['first_name' => 'Åsa', 'last_name' => 'Wąsik']);
+    $offer = driverTestOffer($this->event, $racer->user, ['driver_race_profile_id' => $racer->id, 'note' => "Sraz ✅ v 7:00\nu Åsy", 'departure_place' => 'Kraków Dąbie']);
+
+    (new PreRaceSummaryMail($this->event, collect(), $racer->user_id))
+        ->assertSeeInHtml('Åsa Wąsik')
+        ->assertSeeInHtml('Sraz ✅ v 7:00 u Åsy');
+    (new TransportDriverChanged($offer, 'Správce', TransportDriverNotice::Assigned))
+        ->assertSeeInHtml('Kraków Dąbie')
+        ->assertSeeInHtml('Sraz ✅ v 7:00<br', false);
 });

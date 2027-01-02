@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Enums\TransportDirection;
+use App\Enums\TransportDriverNotice;
 use App\Enums\TransportRequestStatus;
 use App\Mail\TransportDriverChanged;
 use App\Mail\TransportOfferCancelled;
@@ -22,10 +23,13 @@ use App\Models\UserRaceProfile;
 use App\Services\Transport\TransportOverview;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
+use Throwable;
 
 class TransportRequestService
 {
@@ -54,7 +58,7 @@ class TransportRequestService
     {
         $driver = $offer->user;
         if ($driver !== null) {
-            Mail::to($driver)->queue(new TransportRequestCreated(
+            $this->notify($driver, new TransportRequestCreated(
                 $transportRequest,
                 $this->signedDecisionUrl($transportRequest, $offer, 'approve'),
                 $this->signedDecisionUrl($transportRequest, $offer, 'reject'),
@@ -141,7 +145,7 @@ class TransportRequestService
 
         $driver = $transportRequest->transportOffer?->user;
         if ($wasApproved && $driver !== null && $driver->id !== $transportRequest->user_id) {
-            Mail::to($driver)->queue(new TransportRequestCancelled($transportRequest));
+            $this->notify($driver, new TransportRequestCancelled($transportRequest));
         }
 
         return true;
@@ -246,11 +250,11 @@ class TransportRequestService
         $reason = filled($reason) ? trim($reason) : null;
 
         if ($driver !== null && $driver->id !== $removedBy->id) {
-            Mail::to($driver)->queue(new TransportPassengerRemoved($transportRequest, $removedBy->name, $reason, forDriver: true));
+            $this->notify($driver, new TransportPassengerRemoved($transportRequest, $removedBy->name, $reason, forDriver: true));
         }
 
         if ($passenger !== null && $passenger->id !== $removedBy->id && $passenger->id !== $driver?->id) {
-            Mail::to($passenger)->queue(new TransportPassengerRemoved($transportRequest, $removedBy->name, $reason));
+            $this->notify($passenger, new TransportPassengerRemoved($transportRequest, $removedBy->name, $reason));
         }
 
         return true;
@@ -276,12 +280,30 @@ class TransportRequestService
         }
 
         if ($offer->user !== null && $offer->user_id !== $changedBy->id) {
-            Mail::to($offer->user)->queue(new TransportDriverChanged($offer, $changedBy->name));
+            $this->notify($offer->user, new TransportDriverChanged($offer, $changedBy->name, TransportDriverNotice::Assigned));
         }
 
         $previous = $previousUserId !== null && $previousUserId !== $changedBy->id ? User::query()->find($previousUserId) : null;
         if ($previous !== null) {
-            Mail::to($previous)->queue(new TransportDriverChanged($offer, $changedBy->name, assigned: false));
+            $this->notify($previous, new TransportDriverChanged($offer, $changedBy->name, TransportDriverNotice::Replaced));
+        }
+
+        // A seat requested without naming a racer was for the one who drives now
+        $offer->requests()
+            ->where('status', '=', TransportRequestStatus::Pending)
+            ->where('user_id', '=', $offer->user_id)
+            ->whereNull('user_race_profile_id')
+            ->get()
+            ->each(fn (TransportRequest $own): bool => $own->update(['status' => TransportRequestStatus::Cancelled]));
+
+        // Passengers know the name and the contact of the previous driver
+        $passengers = User::query()
+            ->whereIn('id', $offer->requests()->where('status', '=', TransportRequestStatus::Approved)->whereNotNull('user_id')->select('user_id'))
+            ->whereNotIn('id', array_filter([$offer->user_id, $previousUserId, $changedBy->id]))
+            ->get();
+
+        foreach ($passengers as $passenger) {
+            $this->notify($passenger, new TransportDriverChanged($offer, $changedBy->name, TransportDriverNotice::Passenger));
         }
 
         // The links mailed to the previous driver no longer work
@@ -404,14 +426,14 @@ class TransportRequestService
         $driver = $offer->user;
 
         if ($driver !== null && $driver->id !== $addedBy->id) {
-            Mail::to($driver)->queue(new TransportPassengersAdded($added, $addedBy->name, forDriver: true));
+            $this->notify($driver, new TransportPassengersAdded($added, $addedBy->name, forDriver: true));
         }
 
         foreach ($added->whereNotNull('user_id')->groupBy('user_id') as $requests) {
             $passenger = $requests->first()?->user;
 
             if ($passenger !== null && $passenger->id !== $addedBy->id && $passenger->id !== $driver?->id) {
-                Mail::to($passenger)->queue(new TransportPassengersAdded($requests, $addedBy->name));
+                $this->notify($passenger, new TransportPassengersAdded($requests, $addedBy->name));
             }
         }
     }
@@ -420,8 +442,12 @@ class TransportRequestService
      * Při zrušení/smazání nabídky zruší všechny otevřené žádosti
      * a informuje žadatele e-mailem.
      */
-    public function cancelOffer(TransportOffer $offer): void
+    public function cancelOffer(TransportOffer $offer, ?User $cancelledBy = null): void
     {
+        if ($cancelledBy !== null && $offer->user !== null && $offer->user_id !== $cancelledBy->id) {
+            $this->notify($offer->user, new TransportDriverChanged($offer, $cancelledBy->name, TransportDriverNotice::OfferCancelled));
+        }
+
         $openRequests = $offer->requests()
             ->whereIn('status', [TransportRequestStatus::Pending->value, TransportRequestStatus::Approved->value])
             ->get();
@@ -431,8 +457,24 @@ class TransportRequestService
 
             $requester = $openRequest->user;
             if ($requester !== null) {
-                Mail::to($requester)->queue(new TransportOfferCancelled($openRequest));
+                $this->notify($requester, new TransportOfferCancelled($openRequest));
             }
+        }
+    }
+
+    /**
+     * Without a queue worker the mail is sent right away, and one rejected address must neither
+     * cost the others their mail nor break the change that has already been saved.
+     */
+    private function notify(User $recipient, Mailable $mail): void
+    {
+        try {
+            Mail::to($recipient)->queue($mail);
+        } catch (Throwable $e) {
+            Log::channel('site')->warning('Transport mail failed: '.$e->getMessage(), [
+                'user_id' => $recipient->id,
+                'mail' => $mail::class,
+            ]);
         }
     }
 
@@ -440,7 +482,7 @@ class TransportRequestService
     {
         $requester = $transportRequest->user;
         if ($requester !== null) {
-            Mail::to($requester)->queue(new TransportRequestDecided($transportRequest));
+            $this->notify($requester, new TransportRequestDecided($transportRequest));
         }
     }
 

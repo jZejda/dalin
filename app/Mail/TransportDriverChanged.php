@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mail;
 
+use App\Enums\TransportDriverNotice;
 use App\Filament\Resources\SportEvents\SportEventResource;
 use App\Models\TransportOffer;
 use App\Services\Mail\MailBranding;
@@ -14,7 +15,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * A transport manager put the recipient behind the wheel, or handed their car over to somebody else.
+ * A transport manager changed who drives, or cancelled the offer: for the drivers and the passengers concerned.
  */
 class TransportDriverChanged extends Mailable
 {
@@ -27,7 +28,7 @@ class TransportDriverChanged extends Mailable
     public function __construct(
         private readonly TransportOffer $transportOffer,
         private readonly string $changedByName,
-        private readonly bool $assigned = true,
+        private readonly TransportDriverNotice $notice,
     ) {
     }
 
@@ -53,7 +54,8 @@ class TransportDriverChanged extends Mailable
                 'note' => $offer->note,
                 'facts' => array_values(array_filter([
                     ['icon' => 'car', 'label' => __('transport.vehicle'), 'value' => (string) $offer->vehicle?->name],
-                    ['icon' => 'user', 'label' => __('transport.mail.club.driver_label'), 'value' => $this->assigned ? '' : (string) $offer->user?->name],
+                    ['icon' => 'user', 'label' => __('transport.mail.club.driver_label'), 'value' => $this->notice->namesDriver() ? $offer->driverName() : ''],
+                    ['icon' => 'mail', 'label' => __('transport.mail.club.driver_contact_label'), 'value' => $this->notice === TransportDriverNotice::Passenger ? (string) $offer->user?->email : '', 'wide' => true],
                     ['icon' => 'repeat-2', 'label' => __('transport.mail.club.direction_label'), 'value' => $offer->direction->label()],
                     ['icon' => 'map-pin', 'label' => __('transport.mail.club.departure_label'), 'value' => $offer->departure_place],
                     ['icon' => 'users', 'label' => __('transport.seats_offered'), 'value' => trans_choice('transport.mail.club.seats_value', $seats, ['count' => $seats])],
@@ -66,6 +68,6 @@ class TransportDriverChanged extends Mailable
 
     private function key(): string
     {
-        return $this->assigned ? 'transport.mail.driver_assigned' : 'transport.mail.driver_replaced';
+        return 'transport.mail.'.$this->notice->value;
     }
 }

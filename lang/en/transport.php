@@ -78,6 +78,7 @@ return [
     'added_by' => 'Added by: :name',
     'crew_changed_meanwhile' => 'The change could not be saved',
     'crew_changed_meanwhile_body' => 'The cars have been changed in the meantime. Check the seats and try again.',
+    'driver_racer_manager_edit_helper' => 'The driver receives an e-mail, owns the offer and can manage the passengers. If you remove the driver, the offer becomes yours.',
     'driver_racer' => 'Who is driving',
     'driver_racer_placeholder' => 'Nobody from the entered racers',
     'driver_racer_helper' => 'The overview will show that they have transport arranged.',
@@ -241,6 +242,24 @@ return [
             'lead' => 'You are no longer listed as a driver to :event, :date.',
             'action' => 'Open transport for the race',
             'fine' => 'If you are going to the race, check under Transport that you have a seat.',
+        ],
+
+        'driver_changed' => [
+            'subject' => 'Change of driver',
+            'eyebrow' => 'Carpool · change of driver',
+            'title' => 'Somebody else is driving you.',
+            'lead' => 'Another driver took over the car to :event, :date. Your seat is still valid.',
+            'action' => 'Open transport for the race',
+            'fine' => 'Arrange the place and time of departure with the new driver.',
+        ],
+
+        'driver_offer_cancelled' => [
+            'subject' => 'Your transport offer was cancelled',
+            'eyebrow' => 'Carpool · cancelled offer',
+            'title' => 'A manager cancelled your offer.',
+            'lead' => 'Your transport offer to :event, :date, is no longer valid. The passengers have been informed.',
+            'action' => 'Open transport for the race',
+            'fine' => 'If you are still driving to the race, contact the manager or create the offer again.',
         ],
 
         'passengers_added' => [
