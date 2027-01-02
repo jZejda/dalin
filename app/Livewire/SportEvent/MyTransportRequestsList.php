@@ -48,7 +48,7 @@ class MyTransportRequestsList extends Component implements HasActions, HasForms,
             ->whereHas('transportOffer', function (Builder $query): void {
                 $query->where('sport_event_id', '=', $this->sportEvent->id);
             })
-            ->with(['userRaceProfile', 'addedBy', 'transportOffer.user', 'transportOffer.vehicle']);
+            ->with(['userRaceProfile', 'addedBy', 'transportOffer.user', 'transportOffer.driverRaceProfile', 'transportOffer.vehicle']);
     }
 
     public function table(Table $table): Table
@@ -60,7 +60,7 @@ class MyTransportRequestsList extends Component implements HasActions, HasForms,
             ->columns([
                 ViewColumn::make('transportOffer.user.name')
                     ->label(__('transport.driver'))
-                    ->view('filament.tables.columns.user-identity'),
+                    ->view('filament.tables.columns.transport-driver'),
                 $this->tripColumn(showDeparture: true),
                 $this->statusColumn(),
             ])

@@ -40,6 +40,18 @@ return [
         'news_heading'       => 'News',
     ],
 
+    'transport' => [
+        'heading' => 'Transport',
+        'drives' => 'Driving',
+        'has_seat' => 'Has a seat',
+        'waits' => 'Waiting for the driver to confirm',
+        'nobody' => 'No passengers yet',
+        'driver' => 'Driver: :name',
+        'companions' => 'Also travelling: :names',
+        'driver_note' => 'From the driver: :note',
+        'seat_note' => 'Note: :note',
+    ],
+
     'club' => [
         'eyebrow' => 'Your entries · :date',
         'title' => 'Everything you need before the start.',

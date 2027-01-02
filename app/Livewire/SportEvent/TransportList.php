@@ -61,7 +61,7 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
             ->query(
                 TransportOffer::query()
                     ->forEvent($this->sportEvent->id)
-                    ->with(['user', 'vehicle', 'requests.user', 'requests.userRaceProfile'])
+                    ->with(['user', 'driverRaceProfile', 'vehicle', 'requests.user', 'requests.userRaceProfile'])
                     ->where(function (Builder $query): void {
                         $query->where('active', '=', true)
                             ->orWhere('user_id', '=', Auth::id());
@@ -70,8 +70,11 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
             ->columns([
                 ViewColumn::make('user.name')
                     ->label(__('transport.driver'))
-                    ->view('filament.tables.columns.user-identity')
-                    ->searchable(),
+                    ->view('filament.tables.columns.transport-driver')
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $query): Builder => $query
+                        ->whereRelation('user', 'name', 'like', "%{$search}%")
+                        ->orWhereHas('driverRaceProfile', fn (Builder $query): Builder => $query
+                            ->whereAny(['first_name', 'last_name'], 'like', "%{$search}%")))),
                 TextColumn::make('vehicle.name')
                     ->label(__('transport.vehicle'))
                     ->icon(LucideIcon::Car)
@@ -80,6 +83,8 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
                         : $state),
                 TextColumn::make('departure_place')
                     ->label(__('transport.departure_place'))
+                    ->description(fn (TransportOffer $record): ?string => $record->note)
+                    ->wrap()
                     ->searchable(),
                 TextColumn::make('direction')
                     ->label(__('transport.direction'))
@@ -113,9 +118,10 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
             ->recordActions([
                 Action::make('requestSeat')
                     ->label(__('transport.request_seat'))
-                    ->icon('heroicon-o-hand-raised')
+                    ->icon(LucideIcon::Hand)
                     ->color('success')
-                    ->button()
+                    ->iconButton()
+                    ->tooltip(__('transport.request_seat'))
                     ->visible(fn (TransportOffer $record): bool => $record->user_id !== Auth::id()
                         && $record->active
                         && $record->maxRequestableSeats() > 0)
@@ -182,18 +188,27 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
                     ->label(__('transport.crew'))
                     ->icon(LucideIcon::Users)
                     ->color('primary')
-                    ->button(),
+                    ->iconButton()
+                    ->tooltip(__('transport.crew')),
                 EditAction::make()
                     ->iconButton()
+                    ->tooltip(__('transport.edit_offer'))
                     ->authorize(fn (TransportOffer $record): bool => Auth::user()?->can('update', $record) ?? false)
                     ->modalHeading(__('transport.edit_offer'))
                     ->schema($this->offerFormComponents())
+                    ->using(function (TransportOffer $record, array $data): void {
+                        $previousUserId = $record->user_id;
+                        $record->update($this->withOwner($data, $previousUserId, $record->driver_race_profile_id));
+
+                        app(TransportRequestService::class)->driverSaved($record, $this->currentUser(), $previousUserId);
+                    })
                     ->after(fn () => $this->dispatch('transport-requests-changed')),
                 DeleteAction::make()
                     ->iconButton()
+                    ->tooltip(__('transport.delete_offer'))
                     ->authorize(fn (TransportOffer $record): bool => Auth::user()?->can('delete', $record) ?? false)
                     ->after(function (TransportOffer $record): void {
-                        app(TransportRequestService::class)->cancelOffer($record);
+                        app(TransportRequestService::class)->cancelOffer($record, $this->currentUser());
 
                         $this->dispatch('transport-requests-changed');
                     }),
@@ -409,12 +424,16 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
             ->visible(fn (): bool => $this->canOfferTransport())
             ->schema($this->offerFormComponents())
             ->mutateDataUsing(function (array $data): array {
-                $data['user_id'] = Auth::id();
                 $data['sport_event_id'] = $this->sportEvent->id;
 
-                return $data;
+                return $this->withOwner($data, (int) Auth::id());
             })
-            ->after(fn () => $this->dispatch('transport-requests-changed'));
+            ->after(function (TransportOffer $record): void {
+                // The one who creates the offer is not a replaced driver, so they are not informed.
+                app(TransportRequestService::class)->driverSaved($record, $this->currentUser(), $this->currentUser()->id);
+
+                $this->dispatch('transport-requests-changed');
+            });
     }
 
     /**
@@ -427,20 +446,28 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
         $defaultVehicle = $this->defaultVehicle();
 
         return [
+            Select::make('direction')
+                ->label(__('transport.direction'))
+                ->options(TransportDirection::enumArray())
+                ->default(TransportDirection::Both->value)
+                ->live()
+                ->required(),
             Select::make('driver_race_profile_id')
                 ->label(__('transport.driver_racer'))
-                ->options(fn (?TransportOffer $record): array => $this->driverOptions($record))
-                ->default(function (): ?int {
-                    $options = $this->driverOptions(null);
-
-                    return count($options) === 1 ? array_key_first($options) : null;
-                })
-                ->visible(fn (?TransportOffer $record): bool => $this->driverOptions($record) !== [])
+                ->options(fn (Get $get, ?TransportOffer $record): array => $this->driverOptions($record, $get('direction')))
+                ->default(fn (): ?int => $this->defaultDriver())
+                ->searchable()
+                ->live()
+                ->visible(fn (Get $get, ?TransportOffer $record): bool => $this->driverOptions($record, $get('direction')) !== [])
                 ->placeholder(__('transport.driver_racer_placeholder'))
-                ->helperText(__('transport.driver_racer_helper')),
+                ->helperText(fn (?TransportOffer $record): string => match (true) {
+                    ! $this->canManageClubTransport() => __('transport.driver_racer_helper'),
+                    $record?->driver_race_profile_id !== null => __('transport.driver_racer_manager_edit_helper'),
+                    default => __('transport.driver_racer_manager_helper'),
+                }),
             Select::make('vehicle_id')
                 ->label(__('transport.vehicle'))
-                ->options($this->vehicleOptions())
+                ->options(fn (Get $get, ?TransportOffer $record): array => $this->vehicleOptions($record, $get('driver_race_profile_id')))
                 ->default($defaultVehicle?->id)
                 ->required()
                 ->live()
@@ -454,11 +481,11 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
                 ->label(__('transport.departure_place'))
                 ->required()
                 ->maxLength(255),
-            Select::make('direction')
-                ->label(__('transport.direction'))
-                ->options(TransportDirection::enumArray())
-                ->default(TransportDirection::Both->value)
-                ->required(),
+            Textarea::make('note')
+                ->label(__('transport.offer_note'))
+                ->placeholder(__('transport.offer_note_placeholder'))
+                ->rows(2)
+                ->maxLength(1000),
             TextInput::make('seats_offered')
                 ->label(__('transport.seats_offered'))
                 ->numeric()
@@ -481,15 +508,72 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
     }
 
     /**
-     * Entered racers of the account offering the car.
+     * Racers who may sit behind the wheel: a transport manager picks from all entered racers without a seat,
+     * anybody else from the racers of the account offering the car.
      *
      * @return array<int, string>
      */
-    private function driverOptions(?TransportOffer $offer): array
+    private function driverOptions(?TransportOffer $offer, mixed $direction): array
     {
-        return $this->passengerOptions(
-            TransportOverview::enteredRacers($this->sportEvent->id)->where('user_id', '=', $offer->user_id ?? Auth::id()),
+        $options = $this->passengerOptions(
+            TransportOverview::enteredRacers($this->sportEvent->id)
+                ->where('user_id', '=', $offer->user_id ?? Auth::id())
+                ->orderBy('last_name')
+                ->orderBy('first_name'),
         );
+
+        // The current driver may have cancelled their entry and still drive
+        if ($offer?->driverRaceProfile !== null) {
+            $options[$offer->driverRaceProfile->id] ??= $offer->driverRaceProfile->user_race_full_name;
+        }
+
+        if (! $this->canManageClubTransport()) {
+            return $options;
+        }
+
+        $direction = $direction instanceof TransportDirection ? $direction : TransportDirection::tryFrom((string) $direction);
+
+        return $options + $this->passengerOptions(app(TransportRequestService::class)->availablePassengers(
+            $this->sportEvent->id,
+            $direction ?? TransportDirection::Both,
+        ));
+    }
+
+    /**
+     * The only entered racer of the current account; with more of them there is no telling who drives.
+     */
+    private function defaultDriver(): ?int
+    {
+        $ids = TransportOverview::enteredRacers($this->sportEvent->id)->where('user_id', '=', Auth::id())->pluck('id');
+
+        return $ids->count() === 1 ? $ids->first() : null;
+    }
+
+    /**
+     * The offer belongs to the account of its driver: they get the e-mails and manage the passengers.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    private function withOwner(array $data, int $ownerId, ?int $previousDriverId = null): array
+    {
+        $data['user_id'] = $ownerId;
+
+        // The field is missing in the data when there is nobody to pick from
+        if (! $this->canManageClubTransport() || ! array_key_exists('driver_race_profile_id', $data)) {
+            return $data;
+        }
+
+        $driver = UserRaceProfile::query()->whereKey($data['driver_race_profile_id'])->first();
+
+        if ($driver !== null) {
+            $data['user_id'] = $driver->user_id;
+        } elseif ($previousDriverId !== null) {
+            // The named driver was taken off, so the car goes to the manager until somebody else drives
+            $data['user_id'] = (int) Auth::id();
+        }
+
+        return $data;
     }
 
     /**
@@ -513,31 +597,34 @@ class TransportList extends Component implements HasActions, HasForms, HasTable
     }
 
     /**
-     * Dostupná vozidla pro nabídku: vlastní aktivní, klubová jen pro
-     * odpovídající typ dopravy a správcovské role.
+     * Vehicles for the offer: active ones of the current user, the vehicle already offered, and for
+     * a transport manager also those of the picked driver and the club ones (if the event allows them).
      *
      * @return array<int, string>
      */
-    private function vehicleOptions(): array
+    private function vehicleOptions(?TransportOffer $offer, mixed $driverRaceProfileId): array
     {
-        $options = Vehicle::query()
-            ->ownedBy((int) Auth::id())
-            ->active()
-            ->orderBy('name')
-            ->pluck('name', 'id');
+        $ownerIds = [(int) Auth::id()];
 
-        if ($this->sportEvent->transport_type->allowsClubVehicles() && $this->canManageClubTransport()) {
-            $clubOptions = Vehicle::query()
-                ->club()
-                ->active()
-                ->orderBy('name')
-                ->pluck('name', 'id')
-                ->map(fn (string $name): string => __('transport.club_vehicle_prefix').' '.$name);
-
-            $options = $options->union($clubOptions);
+        if ($this->canManageClubTransport() && filled($driverRaceProfileId)) {
+            $ownerIds[] = (int) UserRaceProfile::query()->whereKey($driverRaceProfileId)->value('user_id');
         }
 
-        return $options->all();
+        $vehicles = Vehicle::query()->whereIn('user_id', $ownerIds)->active()->orderBy('name')->get();
+
+        if ($this->sportEvent->transport_type->allowsClubVehicles() && $this->canManageClubTransport()) {
+            $vehicles = $vehicles->concat(Vehicle::query()->club()->active()->orderBy('name')->get());
+        }
+
+        if ($offer?->vehicle !== null) {
+            $vehicles = $vehicles->push($offer->vehicle);
+        }
+
+        return $vehicles
+            ->mapWithKeys(fn (Vehicle $vehicle): array => [
+                $vehicle->id => $vehicle->isClubVehicle() ? __('transport.club_vehicle_prefix').' '.$vehicle->name : $vehicle->name,
+            ])
+            ->all();
     }
 
     /**

@@ -31,12 +31,12 @@ class TransportOfferPolicy
 
     public function update(AuthUser $authUser, TransportOffer $transportOffer): bool
     {
-        return $authUser->can('Update:TransportOffer') || $this->owns($authUser, $transportOffer);
+        return $authUser->can('Update:TransportOffer') || $this->managePassengers($authUser, $transportOffer);
     }
 
     public function delete(AuthUser $authUser, TransportOffer $transportOffer): bool
     {
-        return $authUser->can('Delete:TransportOffer') || $this->owns($authUser, $transportOffer);
+        return $authUser->can('Delete:TransportOffer') || $this->managePassengers($authUser, $transportOffer);
     }
 
     /**

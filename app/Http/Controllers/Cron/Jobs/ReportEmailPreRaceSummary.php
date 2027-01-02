@@ -6,8 +6,12 @@ namespace App\Http\Controllers\Cron\Jobs;
 
 use App\Enums\EntryStatus;
 use App\Enums\MailNotificationSection;
+use App\Enums\SportEventTransportType;
 use App\Mail\PreRaceSummaryMail;
+use App\Models\AppSetting;
 use App\Models\SportEvent;
+use App\Models\TransportOffer;
+use App\Models\User;
 use App\Models\UserEntry;
 use App\Services\Mail\NotificationRecipients;
 use Illuminate\Contracts\Database\Eloquent\Builder;
@@ -43,7 +47,10 @@ class ReportEmailPreRaceSummary implements CommonCronJobs
                 ->get();
 
             foreach ($events as $event) {
+                /** @var array<int, list<UserEntry>> $entriesByUser */
                 $entriesByUser = [];
+                /** @var array<int, User|null> $users */
+                $users = [];
 
                 foreach ($event->userEntry as $entry) {
                     $userId = $entry->userRaceProfile?->user_id;
@@ -51,12 +58,17 @@ class ReportEmailPreRaceSummary implements CommonCronJobs
                         continue;
                     }
                     $entriesByUser[$userId][] = $entry;
+                    $users[$userId] = $entry->userRaceProfile->user;
                 }
 
-                foreach ($entriesByUser as $entries) {
-                    /** @var UserEntry $firstEntry */
-                    $firstEntry = $entries[0];
-                    $user = $firstEntry->userRaceProfile?->user;
+                // A driver does not have to be entered, e.g. a parent or a coach
+                foreach ($this->drivers($event) as $driver) {
+                    $entriesByUser[$driver->id] ??= [];
+                    $users[$driver->id] = $driver;
+                }
+
+                foreach ($entriesByUser as $userId => $entries) {
+                    $user = $users[$userId] ?? null;
 
                     if ($user === null || !$user->isActive()) {
                         continue;
@@ -79,12 +91,12 @@ class ReportEmailPreRaceSummary implements CommonCronJobs
                         continue;
                     }
 
-                    $contentKey = $event->id.':'.collect($entries)->pluck('id')->implode(',');
+                    $contentKey = $event->id.':'.($entries !== [] ? collect($entries)->pluck('id')->implode(',') : 'driver-'.$user->id);
 
                     foreach ($notificationRecipients->claim($user, MailNotificationSection::PreRaceSummary, $contentKey) as $recipient) {
                         // Sent synchronously: one rejected address must not cost the others their mail
                         try {
-                            Mail::to($recipient)->send(new PreRaceSummaryMail($event, collect($entries)));
+                            Mail::to($recipient)->send(new PreRaceSummaryMail($event, collect($entries), $user->id));
                         } catch (Throwable $e) {
                             Log::channel('site')->warning('PreRaceSummary mail failed: '.$e->getMessage(), [
                                 'user_id' => $user->id,
@@ -97,6 +109,26 @@ class ReportEmailPreRaceSummary implements CommonCronJobs
                 }
             }
         }
+    }
+
+    /**
+     * Accounts with an active transport offer for the event.
+     *
+     * @return list<User>
+     */
+    private function drivers(SportEvent $event): array
+    {
+        if (! AppSetting::isTransportModuleEnabled() || $event->transport_type === SportEventTransportType::None) {
+            return [];
+        }
+
+        return array_values($event->transportOffers()
+            ->active()
+            ->with('user.mailSetting')
+            ->get()
+            ->map(fn (TransportOffer $offer): ?User => $offer->user)
+            ->filter()
+            ->all());
     }
 
     private static function sentCacheKey(SportEvent $event, int $userId): string

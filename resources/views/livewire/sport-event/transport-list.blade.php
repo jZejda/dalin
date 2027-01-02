@@ -1,4 +1,6 @@
 <div class="space-y-4">
+    @livewire(\App\Livewire\SportEvent\TransportStats::class, ['sportEvent' => $sportEvent], key('transport-stats-'.$sportEvent->id))
+
     {{ $this->table }}
 
     @livewire(\App\Livewire\SportEvent\RequestsForMyOffersList::class, ['sportEvent' => $sportEvent], key('requests-for-my-offers-'.$sportEvent->id))

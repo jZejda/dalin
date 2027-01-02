@@ -180,6 +180,7 @@ it('approves request via signed link from email', function (): void {
     $url = URL::temporarySignedRoute('transport-request.decision', now()->addDay(), [
         'transportRequest' => $request->id,
         'decision' => 'approve',
+        'driver' => $offer->user_id,
     ]);
 
     $this->get($url)->assertOk()->assertSee('schválena');
@@ -195,6 +196,7 @@ it('rejects request via signed link from email', function (): void {
     $url = URL::temporarySignedRoute('transport-request.decision', now()->addDay(), [
         'transportRequest' => $request->id,
         'decision' => 'reject',
+        'driver' => $offer->user_id,
     ]);
 
     $this->get($url)->assertOk()->assertSee('zamítnuta');
@@ -211,6 +213,7 @@ it('reports already decided request on repeated link click', function (): void {
     $url = URL::temporarySignedRoute('transport-request.decision', now()->addDay(), [
         'transportRequest' => $request->id,
         'decision' => 'reject',
+        'driver' => $offer->user_id,
     ]);
 
     $this->get($url)->assertOk()->assertSee('vyřízená');

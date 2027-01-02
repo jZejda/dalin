@@ -78,16 +78,16 @@ final class TransportOverview
     /**
      * Number of racers by state for one way.
      *
-     * @return array{total: int, in_car: int, own: int, pending: int, missing: int}
+     * @return array{total: int, seated: int, own: int, pending: int, missing: int}
      */
     public function counts(TransportDirection $way): array
     {
-        $counts = ['total' => count($this->racers), 'in_car' => 0, 'own' => 0, 'pending' => 0, 'missing' => 0];
+        $counts = ['total' => count($this->racers), 'seated' => 0, 'own' => 0, 'pending' => 0, 'missing' => 0];
 
         foreach ($this->racers as $racer) {
             $coverage = $way === TransportDirection::Back ? $racer->back : $racer->there;
             $key = match ($coverage) {
-                TransportCoverage::Driver, TransportCoverage::Seat => 'in_car',
+                TransportCoverage::Driver, TransportCoverage::Seat => 'seated',
                 TransportCoverage::Own => 'own',
                 TransportCoverage::Pending => 'pending',
                 TransportCoverage::Missing => 'missing',
@@ -115,7 +115,7 @@ final class TransportOverview
 
         $offers = TransportOffer::query()
             ->forEvent($this->sportEventId)
-            ->with(['user', 'requests.user', 'requests.userRaceProfile'])
+            ->with(['user', 'driverRaceProfile', 'requests.user', 'requests.userRaceProfile'])
             ->get();
 
         // The order matters: a weaker state never overrides a stronger one.
@@ -156,14 +156,14 @@ final class TransportOverview
         foreach ($offers as $offer) {
             foreach ($offer->requests->where('status', $status) as $request) {
                 if ($request->user_race_profile_id !== null) {
-                    $this->resolve($request->user_race_profile_id, $request->direction, $coverage, $offer->user?->name);
+                    $this->resolve($request->user_race_profile_id, $request->direction, $coverage, $offer->driverName());
 
                     if ($coverage === TransportCoverage::Seat && ! isset($this->racers[$request->user_race_profile_id])) {
                         $request->setRelation('transportOffer', $offer);
                         $this->seatsWithoutEntry[] = $request;
                     }
                 } elseif ($request->user_id !== null) {
-                    $unnamed[] = [$request, $offer->user?->name];
+                    $unnamed[] = [$request, $offer->driverName()];
                 }
             }
         }
