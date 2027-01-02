@@ -19,7 +19,7 @@ return [
 
     'vehicle' => 'Vehicle',
     'club_vehicle_prefix' => '[Club]',
-    'driver' => 'Offered by',
+    'driver' => 'Driver',
     'departure_place' => 'From',
     'direction' => 'Direction',
     'seats_offered' => 'Seats offered',
@@ -58,6 +58,10 @@ return [
     'tab_free_seats' => 'Free seats in all active offers',
     'request_cancelled_done' => 'The carpool was cancelled.',
 
+    'delete_offer' => 'Delete offer',
+    'offer_note' => 'Note for the passengers',
+    'offer_note_placeholder' => 'E.g. when and where we meet, how much room there is for luggage…',
+    'driver_racer_manager_helper' => 'The driver receives an e-mail, owns the offer and can manage the passengers. If you pick nobody, the offer stays yours.',
     'crew' => 'Passengers',
     'passenger' => 'Passenger',
     'racers' => 'Racers',
@@ -82,18 +86,18 @@ return [
         'there' => 'There',
         'back' => 'Back',
         'only_missing' => 'Only those still without transport',
-        'total' => 'Entered: :count',
-        'in_car' => 'In a car: :count',
-        'own' => 'Own transport: :count',
-        'pending' => 'Waiting for the driver: :count',
-        'missing' => 'Without transport: :count',
+        'total' => 'Entered',
+        'seated' => 'With transport',
+        'own' => 'Own transport',
+        'of_that_pending' => 'of that waiting for the driver: :count',
+        'missing' => 'Without transport',
         'without_entry_heading' => 'They have a seat in a car but are no longer entered in the race',
         'without_entry_seat' => ':name – driven by :driver',
     ],
 
     'coverage_enum' => [
         'driver' => 'Driving',
-        'seat' => 'In a car',
+        'seat' => 'Has a seat',
         'own' => 'Own transport',
         'pending' => 'Waiting for the driver',
         'missing' => 'Without transport',
@@ -217,6 +221,24 @@ return [
             'note' => 'Your seat request in this offer no longer applies. Have a look at other ways to get there.',
             'action' => 'Browse transport for the race',
             'fine' => 'You will find the current offers in DaLin under Transport.',
+        ],
+
+        'driver_assigned' => [
+            'subject' => 'You are driving to the race',
+            'eyebrow' => 'Carpool · for the driver',
+            'title' => 'You are driving to the race.',
+            'lead' => 'A manager put you down as the driver to :event, :date.',
+            'action' => 'Open transport for the race',
+            'fine' => 'You can manage the passengers under Transport on the race page. If you cannot drive, contact the manager.',
+        ],
+
+        'driver_replaced' => [
+            'subject' => 'You are no longer driving to the race',
+            'eyebrow' => 'Carpool · change of driver',
+            'title' => 'Another driver took over the car.',
+            'lead' => 'You are no longer listed as a driver to :event, :date.',
+            'action' => 'Open transport for the race',
+            'fine' => 'If you are going to the race, check under Transport that you have a seat.',
         ],
 
         'passengers_added' => [

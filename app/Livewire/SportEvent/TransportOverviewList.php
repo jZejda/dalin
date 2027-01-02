@@ -67,6 +67,11 @@ class TransportOverviewList extends Component implements HasActions, HasForms, H
                     ->searchable(['first_name', 'last_name', 'reg_number']),
                 $this->wayColumn('there', TransportDirection::There),
                 $this->wayColumn('back', TransportDirection::Back),
+                ViewColumn::make('assign')
+                    ->label('')
+                    ->view('filament.tables.columns.transport-assign')
+                    ->disabledClick(fn (UserRaceProfile $record): bool => $this->offersFor($record, null) === [])
+                    ->action($this->assignAction()),
             ])
             ->filters([
                 Filter::make('needs_transport')
@@ -75,7 +80,6 @@ class TransportOverviewList extends Component implements HasActions, HasForms, H
                     ->query(fn (Builder $query): Builder => $query->whereKey($this->overview()->idsNeedingTransport())),
             ])
             ->recordActions([
-                $this->assignAction(),
                 $this->markOwnAction(),
                 $this->unmarkOwnAction(),
             ])
@@ -111,8 +115,6 @@ class TransportOverviewList extends Component implements HasActions, HasForms, H
     {
         return Action::make('assignToCar')
             ->label(__('transport.actions.assign_to_car.label'))
-            ->icon(LucideIcon::CarFront)
-            ->button()
             ->visible(fn (UserRaceProfile $record): bool => $this->offersFor($record, null) !== [])
             ->modalHeading(fn (UserRaceProfile $record): string => __('transport.actions.assign_to_car.modal_heading', [
                 'name' => $record->first_name.' '.$record->last_name,
@@ -165,6 +167,8 @@ class TransportOverviewList extends Component implements HasActions, HasForms, H
         return Action::make('markOwn')
             ->label(__('transport.actions.mark_own.label'))
             ->icon(LucideIcon::Route)
+            ->iconButton()
+            ->tooltip(__('transport.actions.mark_own.label'))
             ->color('gray')
             ->authorize(fn (UserRaceProfile $record): bool => $this->canArrangeFor($record))
             ->visible(fn (UserRaceProfile $record): bool => $this->overview()->for($record->id)->needsTransport())
@@ -188,6 +192,8 @@ class TransportOverviewList extends Component implements HasActions, HasForms, H
         return Action::make('unmarkOwn')
             ->label(__('transport.actions.unmark_own.label'))
             ->icon(LucideIcon::Undo2)
+            ->iconButton()
+            ->tooltip(__('transport.actions.unmark_own.label'))
             ->color('gray')
             ->authorize(fn (UserRaceProfile $record): bool => $this->canArrangeFor($record))
             ->visible(function (UserRaceProfile $record): bool {
@@ -243,7 +249,7 @@ class TransportOverviewList extends Component implements HasActions, HasForms, H
 
             if ($freeSeats > 0) {
                 $options[$offer->id] = implode(' · ', array_filter([
-                    $offer->user?->name,
+                    $offer->driverName(),
                     $offer->vehicle?->name,
                     $offer->departure_place,
                     __('transport.free_seats').': '.$freeSeats,
@@ -288,7 +294,7 @@ class TransportOverviewList extends Component implements HasActions, HasForms, H
         return $this->manageableOffers ??= TransportOffer::query()
             ->forEvent($this->sportEvent->id)
             ->active()
-            ->with(['user', 'vehicle', 'requests'])
+            ->with(['user', 'driverRaceProfile', 'vehicle', 'requests'])
             ->get()
             ->filter(fn (TransportOffer $offer): bool => Auth::user()?->can('managePassengers', $offer) ?? false);
     }

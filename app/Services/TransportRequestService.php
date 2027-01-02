@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Enums\TransportDirection;
 use App\Enums\TransportRequestStatus;
+use App\Mail\TransportDriverChanged;
 use App\Mail\TransportOfferCancelled;
 use App\Mail\TransportPassengerRemoved;
 use App\Mail\TransportPassengersAdded;
@@ -248,6 +249,35 @@ class TransportRequestService
         }
 
         return true;
+    }
+
+    /**
+     * To be called after an offer was saved: the driver no longer waits for a seat on the same trip,
+     * and the people concerned learn about a driver picked by somebody else.
+     */
+    public function driverSaved(TransportOffer $offer, User $changedBy, ?int $previousUserId = null): void
+    {
+        // A freshly created offer does not know its database defaults (e.g. active) yet.
+        $offer->refresh();
+        $driver = $offer->driverRaceProfile;
+
+        if ($driver !== null && $offer->active) {
+            $this->cancelSupersededRequests($driver, $offer->sport_event_id, $offer->direction);
+            $this->releaseOwnArrangement($driver->id, $offer->sport_event_id, $offer->direction);
+        }
+
+        if ($previousUserId === $offer->user_id) {
+            return;
+        }
+
+        if ($offer->user !== null && $offer->user_id !== $changedBy->id) {
+            Mail::to($offer->user)->queue(new TransportDriverChanged($offer, $changedBy->name));
+        }
+
+        $previous = $previousUserId !== null && $previousUserId !== $changedBy->id ? User::query()->find($previousUserId) : null;
+        if ($previous !== null) {
+            Mail::to($previous)->queue(new TransportDriverChanged($offer, $changedBy->name, assigned: false));
+        }
     }
 
     /**

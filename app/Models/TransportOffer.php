@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $driver_race_profile_id racer behind the wheel, NULL = unknown or not entered
  * @property int $vehicle_id
  * @property string $departure_place
+ * @property string|null $note message of the driver for the passengers
  * @property TransportDirection $direction
  * @property int $seats_offered
  * @property int|null $distance_km
@@ -36,6 +37,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * @property-read SportEvent|null $sportEvent
  * @property-read User|null $user
+ * @property-read UserRaceProfile|null $driverRaceProfile
  * @property-read Vehicle|null $vehicle
  * @property-read Collection<int, TransportRequest> $requests
  */
@@ -45,6 +47,7 @@ use Illuminate\Support\Carbon;
     'driver_race_profile_id',
     'vehicle_id',
     'departure_place',
+    'note',
     'direction',
     'seats_offered',
     'distance_km',
@@ -75,6 +78,24 @@ class TransportOffer extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<UserRaceProfile, $this> */
+    public function driverRaceProfile(): BelongsTo
+    {
+        return $this->belongsTo(UserRaceProfile::class, 'driver_race_profile_id');
+    }
+
+    /**
+     * The racer behind the wheel, or the account offering the car when nobody is named.
+     */
+    public function driverName(): string
+    {
+        if ($this->driverRaceProfile !== null) {
+            return trim($this->driverRaceProfile->first_name.' '.$this->driverRaceProfile->last_name);
+        }
+
+        return (string) $this->user?->name;
     }
 
     /** @return BelongsTo<Vehicle, $this> */

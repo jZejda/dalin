@@ -19,7 +19,7 @@ return [
 
     'vehicle' => 'Vozidlo',
     'club_vehicle_prefix' => '[Klub]',
-    'driver' => 'Nabízí',
+    'driver' => 'Řidič',
     'departure_place' => 'Odkud',
     'direction' => 'Směr',
     'seats_offered' => 'Nabízených míst',
@@ -58,6 +58,10 @@ return [
     'tab_free_seats' => 'Volná místa ve všech aktivních nabídkách',
     'request_cancelled_done' => 'Spolujízda byla zrušena.',
 
+    'delete_offer' => 'Smazat nabídku',
+    'offer_note' => 'Poznámka pro spolujezdce',
+    'offer_note_placeholder' => 'Např. v kolik a kde se sejdeme, kolik místa je na zavazadla…',
+    'driver_racer_manager_helper' => 'Řidič dostane e-mail, bude mu patřit nabídka a může spravovat osádku. Když nikoho nevybereš, nabídka zůstane u tebe.',
     'crew' => 'Osádka',
     'passenger' => 'Spolujezdec',
     'racers' => 'Závodníci',
@@ -82,18 +86,18 @@ return [
         'there' => 'Tam',
         'back' => 'Zpět',
         'only_missing' => 'Jen ti, kdo ještě nemají dopravu',
-        'total' => 'Přihlášeno: :count',
-        'in_car' => 'V autě: :count',
-        'own' => 'Vlastní doprava: :count',
-        'pending' => 'Čeká na řidiče: :count',
-        'missing' => 'Bez dopravy: :count',
+        'total' => 'Přihlášeno',
+        'seated' => 'S dopravou',
+        'own' => 'Vlastní doprava',
+        'of_that_pending' => 'z toho čeká na řidiče: :count',
+        'missing' => 'Bez dopravy',
         'without_entry_heading' => 'Mají místo v autě, ale na závod už přihlášení nejsou',
         'without_entry_seat' => ':name – veze :driver',
     ],
 
     'coverage_enum' => [
         'driver' => 'Řídí',
-        'seat' => 'V autě',
+        'seat' => 'Má místo',
         'own' => 'Vlastní doprava',
         'pending' => 'Čeká na řidiče',
         'missing' => 'Bez dopravy',
@@ -217,6 +221,24 @@ return [
             'note' => 'Tvoje žádost o místo v této nabídce už neplatí. Podívej se na další možnosti cesty.',
             'action' => 'Prohlédnout dopravu k závodu',
             'fine' => 'Aktuální nabídky najdeš v DaLinu v sekci Doprava.',
+        ],
+
+        'driver_assigned' => [
+            'subject' => 'Řídíš na závod',
+            'eyebrow' => 'Spolujízda · pro řidiče',
+            'title' => 'Na závod řídíš ty.',
+            'lead' => 'Správce tě zapsal jako řidiče na :event, :date.',
+            'action' => 'Otevřít dopravu k závodu',
+            'fine' => 'Osádku můžeš spravovat v sekci Doprava u závodu. Pokud řídit nemůžeš, domluv se se správcem.',
+        ],
+
+        'driver_replaced' => [
+            'subject' => 'Na závod už neřídíš',
+            'eyebrow' => 'Spolujízda · změna řidiče',
+            'title' => 'Auto převzal jiný řidič.',
+            'lead' => 'Na :event, :date, už tě jako řidiče neevidujeme.',
+            'action' => 'Otevřít dopravu k závodu',
+            'fine' => 'Pokud na závod jedeš, zkontroluj si v sekci Doprava, že máš zajištěné místo.',
         ],
 
         'passengers_added' => [
