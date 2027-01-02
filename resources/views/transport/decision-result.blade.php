@@ -27,16 +27,22 @@
         <div class="icon">⚠️</div>
         <h1>Žádost nešlo schválit — není dost volných míst</h1>
         <p>Žádost byla zamítnuta a žadatel dostal informaci e-mailem.</p>
+    @elseif($result === 'not_driver')
+        <div class="icon">⚠️</div>
+        <h1>{{ __('transport.decision_link_invalid') }}</h1>
+        <p>{{ __('transport.decision_link_invalid_body') }}</p>
     @else
         <div class="icon">ℹ️</div>
         <h1>Žádost už je vyřízená</h1>
         <p>Aktuální stav: <strong>{{ $transportRequest->status->label() }}</strong></p>
     @endif
 
+    @if($result !== 'not_driver')
     <div class="detail">
         <p>Závod: <strong>{{ $transportRequest->transportOffer?->sportEvent?->name }}</strong></p>
         <p>Žadatel: {{ $transportRequest->passengerName() }} | Směr: {{ $transportRequest->direction->label() }} | Míst: {{ $transportRequest->seats }}</p>
     </div>
+    @endif
 </div>
 </body>
 </html>

@@ -180,6 +180,7 @@ it('approves request via signed link from email', function (): void {
     $url = URL::temporarySignedRoute('transport-request.decision', now()->addDay(), [
         'transportRequest' => $request->id,
         'decision' => 'approve',
+        'driver' => $offer->user_id,
     ]);
 
     $this->post($url)->assertOk()->assertSee('schválena');
@@ -195,6 +196,7 @@ it('rejects request via signed link from email', function (): void {
     $url = URL::temporarySignedRoute('transport-request.decision', now()->addDay(), [
         'transportRequest' => $request->id,
         'decision' => 'reject',
+        'driver' => $offer->user_id,
     ]);
 
     $this->post($url)->assertOk()->assertSee('zamítnuta');
@@ -211,6 +213,7 @@ it('reports already decided request on repeated link click', function (): void {
     $url = URL::temporarySignedRoute('transport-request.decision', now()->addDay(), [
         'transportRequest' => $request->id,
         'decision' => 'reject',
+        'driver' => $offer->user_id,
     ]);
 
     $this->get($url)->assertOk()->assertSee('vyřízená');
@@ -253,12 +256,14 @@ it('stores null note when the passenger leaves it blank', function (): void {
 });
 
 it('only asks for a confirmation when the link from the email is opened', function (string $decision, string $heading): void {
-    $request = $this->service->create(makeServiceTestOffer(), User::factory()->create(), TransportDirection::Both, 1, 'Mám kolo.');
+    $offer = makeServiceTestOffer();
+    $request = $this->service->create($offer, User::factory()->create(), TransportDirection::Both, 1, 'Mám kolo.');
     Mail::fake();
 
     $url = URL::temporarySignedRoute('transport-request.decision', now()->addDay(), [
         'transportRequest' => $request->id,
         'decision' => $decision,
+        'driver' => $offer->user_id,
     ]);
 
     $this->get($url)->assertOk()

@@ -101,7 +101,7 @@ trait DescribesTransportRequest
      */
     protected function driverFact(TransportRequest $transportRequest): array
     {
-        return ['icon' => 'user', 'label' => __('transport.mail.club.driver_label'), 'value' => (string) $this->transportOffer($transportRequest)?->user?->name];
+        return ['icon' => 'user', 'label' => __('transport.mail.club.driver_label'), 'value' => (string) $this->transportOffer($transportRequest)?->driverName()];
     }
 
     /**

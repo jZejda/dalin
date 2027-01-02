@@ -97,8 +97,8 @@ it('resolves every racer for both ways and counts them', function (): void {
         ->and($overview->for($seated->id)->back)->toBe(TransportCoverage::Missing)
         ->and($overview->for($own->id)->back)->toBe(TransportCoverage::Own)
         ->and($overview->for($waiting->id)->there)->toBe(TransportCoverage::Pending)
-        ->and($overview->counts(TransportDirection::There))->toBe(['total' => 5, 'in_car' => 2, 'own' => 1, 'pending' => 1, 'missing' => 1])
-        ->and($overview->counts(TransportDirection::Back))->toBe(['total' => 5, 'in_car' => 1, 'own' => 1, 'pending' => 1, 'missing' => 2])
+        ->and($overview->counts(TransportDirection::There))->toBe(['total' => 5, 'seated' => 2, 'own' => 1, 'pending' => 1, 'missing' => 1])
+        ->and($overview->counts(TransportDirection::Back))->toBe(['total' => 5, 'seated' => 1, 'own' => 1, 'pending' => 1, 'missing' => 2])
         ->and($overview->idsNeedingTransport())->toEqualCanonicalizing([$seated->id, $waiting->id, $missing->id]);
 });
 

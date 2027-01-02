@@ -83,6 +83,7 @@ class DemoTransportSeeder extends Seeder
 
         // Combined event: member demo drives, requests in every state
         $offerMember = $this->offer($event0, $memberDemo, $memberCar, 'Brno, Riviéra', 4, 210, 150.0);
+        $offerMember->update(['note' => 'Odjezd v 7:00, na kola místo není.']);
         $this->request($offerMember, $passengerA, TransportRequestStatus::Approved, 1, 'Mám s sebou kolo na střeše.');
         $this->request($offerMember, $passengerB, TransportRequestStatus::Pending, 2, 'Nastoupím až u nádraží, děkuju.', TransportDirection::There);
         $this->request($offerMember, $driverC, TransportRequestStatus::Rejected, 1);

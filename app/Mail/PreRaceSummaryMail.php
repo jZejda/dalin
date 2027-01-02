@@ -19,6 +19,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use App\Services\Mail\MailBranding;
+use App\Services\Transport\AccountTrips;
 
 class PreRaceSummaryMail extends Mailable
 {
@@ -30,10 +31,12 @@ class PreRaceSummaryMail extends Mailable
 
     /**
      * @param Collection<int, UserEntry> $entries
+     * @param int|null $accountId account whose trips to the race are listed; null leaves transport out
      */
     public function __construct(
         private readonly SportEvent $event,
         private readonly Collection $entries,
+        private readonly ?int $accountId = null,
     ) {
     }
 
@@ -55,6 +58,7 @@ class PreRaceSummaryMail extends Mailable
                 'eyebrowDate' => $this->event->date?->isoFormat(__('mail/common.club_layout.day_month_format')),
                 'facts' => $this->facts(),
                 'runners' => $this->entries->map(fn (UserEntry $entry): array => $this->runner($entry))->values()->all(),
+                'trips' => $this->accountId !== null ? (new AccountTrips($this->event, $this->accountId))->all() : [],
                 'detailUrl' => SportEventResource::getUrl('entry', ['record' => $this->event], panel: 'admin'),
                 'orisUrl' => $this->event->oris_id !== null ? OrisApiService::ORIS_URL.'/Zavod?id='.$this->event->oris_id : null,
                 'settingsUrl' => UserMailNotification::getUrl(panel: 'admin'),

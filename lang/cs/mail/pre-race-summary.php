@@ -40,6 +40,18 @@ return [
         'news_heading'       => 'Novinky',
     ],
 
+    'transport' => [
+        'heading' => 'Doprava',
+        'drives' => 'Řídí',
+        'has_seat' => 'Má místo',
+        'waits' => 'Čeká na potvrzení řidičem',
+        'nobody' => 'Zatím bez spolujezdců',
+        'driver' => 'Řidič: :name',
+        'companions' => 'Dál jede: :names',
+        'driver_note' => 'Od řidiče: :note',
+        'seat_note' => 'Poznámka: :note',
+    ],
+
     'club' => [
         'eyebrow' => 'Tvoje přihlášky · :date',
         'title' => 'Vše podstatné před startem.',

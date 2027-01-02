@@ -2,6 +2,7 @@
     /** @var \App\Models\SportEvent $event */
     /** @var list<array{icon: string, label: string, value: string}> $facts */
     /** @var list<array{name: string, detail: ?string, extra: ?string, lines: list<array{icon: string, text: string}>}> $runners */
+    /** @var list<array{name: string, detail: string, lines: list<array{icon: string, text: string}>}> $trips */
     $lead = $event->name.(filled($event->alt_name) ? ' – '.$event->alt_name : '');
 @endphp
 <x-mail::club.message
@@ -19,6 +20,14 @@
 
 @foreach ($runners as $runner)
 <x-mail::club.person :name="$runner['name']" :detail="$runner['detail']" :extra="$runner['extra']" :lines="$runner['lines']" />
+
+@endforeach
+@endif
+@if ($trips !== [])
+<x-mail::club.section :title="__('mail/pre-race-summary.transport.heading')" />
+
+@foreach ($trips as $trip)
+<x-mail::club.person :name="$trip['name']" :detail="$trip['detail']" :lines="$trip['lines']" />
 
 @endforeach
 @endif

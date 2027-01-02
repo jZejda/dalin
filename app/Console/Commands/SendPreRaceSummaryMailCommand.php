@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Enums\EntryStatus;
 use App\Mail\PreRaceSummaryMail;
 use App\Models\SportEvent;
+use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
@@ -50,7 +51,7 @@ class SendPreRaceSummaryMailCommand extends Command
             $this->warn("Race '{$event->name}' are no entries.");
         }
 
-        Mail::to($email)->send(new PreRaceSummaryMail($event, $entries));
+        Mail::to($email)->send(new PreRaceSummaryMail($event, $entries, User::query()->where('email', '=', $email)->value('id')));
 
         $this->info("Email send {$email} for eventID: {$event->name}");
 
